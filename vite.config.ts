@@ -45,8 +45,28 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff2}'],
+          cacheId: 'sf-v12-20261217',
+          cleanupOutdatedCaches: true,
+          skipWaiting: true,
+          clientsClaim: true,
+          navigateFallback: null,
+          globPatterns: ['**/*.{js,css,ico,png,svg,jpg,woff2}'],
           runtimeCaching: [
+            {
+              urlPattern: ({ request, url }: { request: Request; url: URL }) =>
+                url.origin === self.location.origin &&
+                (request.mode === 'navigate' ||
+                  url.pathname === '/' ||
+                  url.pathname.endsWith('/index.html')),
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'sf-html-v12-20261217',
+                networkTimeoutSeconds: 3,
+                cacheableResponse: {
+                  statuses: [200],
+                },
+              },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
