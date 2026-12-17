@@ -1,0 +1,443 @@
+import React, { useMemo, useState } from 'react';
+import { Bookmark, Check, Copy, Eraser, RotateCcw, Search, X } from 'lucide-react';
+import { generateStyledFonts, TOTAL_FONT_STYLE_COUNT } from '../utils/unicodeFonts';
+import type { FontCategory, Language, SavedFavoriteItem } from '../types';
+import { QuickEmojiBar } from './QuickEmojiBar';
+
+export const MIN_OUTPUT_FONT_SIZE = 13;
+export const MAX_OUTPUT_FONT_SIZE = 28;
+export const DEFAULT_OUTPUT_FONT_SIZE = 16;
+
+const FONT_SIZE_CLASS_MAP: Record<number, string> = {
+  13: 'text-[13px]',
+  14: 'text-[14px]',
+  15: 'text-[15px]',
+  16: 'text-[16px]',
+  17: 'text-[17px]',
+  18: 'text-[18px]',
+  19: 'text-[19px]',
+  20: 'text-[20px]',
+  21: 'text-[21px]',
+  22: 'text-[22px]',
+  23: 'text-[23px]',
+  24: 'text-[24px]',
+  25: 'text-[25px]',
+  26: 'text-[26px]',
+  27: 'text-[27px]',
+  28: 'text-[28px]',
+};
+
+interface FontsTabProps {
+  lang: Language;
+  text: string;
+  onChangeText: (next: string) => void;
+  outputFontSize: number;
+  onChangeOutputFontSize: (nextSize: number) => void;
+  favorites: SavedFavoriteItem[];
+  onCopyText: (value: string, label: string) => void;
+  onToggleFavorite: (item: Omit<SavedFavoriteItem, 'id' | 'createdAt'>) => void;
+  onFeedback: () => void;
+}
+
+export const FontsTab: React.FC<FontsTabProps> = ({
+  lang,
+  text,
+  onChangeText,
+  outputFontSize,
+  onChangeOutputFontSize,
+  favorites,
+  onCopyText,
+  onToggleFavorite,
+  onFeedback,
+}) => {
+  const [category, setCategory] = useState<FontCategory>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const styles = useMemo(() => generateStyledFonts(text, category), [text, category]);
+
+  const filteredStyles = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return styles;
+    return styles.filter((s) => {
+      const matchName = s.name.toLowerCase().includes(q);
+      const matchCategory = s.category.toLowerCase().includes(q);
+      const matchId = s.id.toLowerCase().includes(q);
+      const isScript =
+        (q === 'script' || q === 'cursive') &&
+        (s.category === 'script-gothic' ||
+          s.name.toLowerCase().includes('script') ||
+          s.name.toLowerCase().includes('cursive'));
+      const isGothic =
+        (q === 'gothic' || q === 'fraktur') &&
+        (s.category === 'script-gothic' ||
+          s.name.toLowerCase().includes('gothic') ||
+          s.name.toLowerCase().includes('fraktur'));
+      const isSerif =
+        q === 'serif' &&
+        (s.category === 'serif-sans' || s.name.toLowerCase().includes('serif'));
+      const isSans =
+        q === 'sans' &&
+        (s.category === 'serif-sans' || s.name.toLowerCase().includes('sans'));
+      const isBubble =
+        q === 'bubble' &&
+        (s.category === 'boxed-bubble' || s.name.toLowerCase().includes('bubble'));
+      const isBoxed =
+        (q === 'box' || q === 'boxed' || q === 'square') &&
+        (s.category === 'boxed-bubble' ||
+          s.name.toLowerCase().includes('box') ||
+          s.name.toLowerCase().includes('square'));
+      return (
+        matchName ||
+        matchCategory ||
+        matchId ||
+        isScript ||
+        isGothic ||
+        isSerif ||
+        isSans ||
+        isBubble ||
+        isBoxed
+      );
+    });
+  }, [styles, searchQuery]);
+
+  const savedSet = useMemo(() => new Set(favorites.map((f) => f.text)), [favorites]);
+
+  const clampedSize = Math.max(
+    MIN_OUTPUT_FONT_SIZE,
+    Math.min(MAX_OUTPUT_FONT_SIZE, Math.round(outputFontSize))
+  );
+  const outputSizeClass = FONT_SIZE_CLASS_MAP[clampedSize] ?? 'text-[16px]';
+
+  const categories: Array<{ id: FontCategory; label: { en: string; hi: string } }> = [
+    { id: 'all', label: { en: `All (${TOTAL_FONT_STYLE_COUNT})`, hi: `सभी (${TOTAL_FONT_STYLE_COUNT})` } },
+    { id: 'aesthetic', label: { en: 'Aesthetic', hi: 'एस्थेटिक' } },
+    { id: 'gothic', label: { en: 'Gothic', hi: 'गॉथिक' } },
+    { id: 'cursive', label: { en: 'Cursive', hi: 'कर्सिव' } },
+    { id: 'symbols', label: { en: 'Symbols', hi: 'सिंबल्स' } },
+    { id: 'serif-sans', label: { en: 'Serif & Sans', hi: 'सेरिफ़ व सैन्स' } },
+    { id: 'script-gothic', label: { en: 'Cursive & Gothic', hi: 'कर्सिव व गॉथिक' } },
+    { id: 'boxed-bubble', label: { en: 'Bubble & Boxed', hi: 'बबल व बॉक्स' } },
+    { id: 'aesthetic-fx', label: { en: 'Aesthetic & FX', hi: 'एस्थेटिक व FX' } },
+  ];
+
+  const handleCopy = (id: string, name: string, output: string) => {
+    onCopyText(output, name);
+    setCopiedId(id);
+    window.setTimeout(() => {
+      setCopiedId((prev) => (prev === id ? null : prev));
+    }, 1500);
+  };
+
+  return (
+    <div className="space-y-3">
+      {/* Input, Dynamic Output Font Size Slider & Category Filter Card */}
+      <section className="rr-glass-card rounded-2xl p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label
+            htmlFor="font-input-box"
+            className="font-display text-sm font-bold text-slate-900 dark:text-white"
+          >
+            {lang === 'en' ? 'Type Your Text for Instant Unicode Fonts' : 'तुरंत स्टाइलिश फ़ॉन्ट के लिए टेक्स्ट लिखें'}
+          </label>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-300 tabular-nums">
+            {TOTAL_FONT_STYLE_COUNT} {lang === 'en' ? 'Unicode Styles' : 'यूनिकोड स्टाइल्स'}
+          </span>
+        </div>
+
+        <div className="mt-2.5 flex items-center gap-2">
+          <input
+            id="font-input-box"
+            data-testid="font-text-input"
+            type="text"
+            value={text}
+            onChange={(e) => onChangeText(e.target.value)}
+            placeholder={lang === 'en' ? 'Enter name, bio, or gamer text...' : 'अपना नाम, बायो या गेमर टेक्स्ट लिखें...'}
+            className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white/80 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none dark:border-white/15 dark:bg-black/45 dark:text-white dark:placeholder:text-slate-500"
+          />
+          {text.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                onFeedback();
+                onChangeText('');
+              }}
+              aria-label={lang === 'en' ? 'Clear text input' : 'टेक्स्ट साफ करें'}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white/75 text-slate-700 hover:border-orange-500 dark:border-white/15 dark:bg-black/45 dark:text-slate-200"
+            >
+              <Eraser width={16} height={16} className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+        <QuickEmojiBar lang={lang} onInsert={(sym) => onChangeText(text + sym)} />
+
+        {/* Dynamic Output Font Size Slider */}
+        <div className="mt-3 rounded-xl border border-purple-400/25 bg-white/55 px-3 py-2.5 dark:bg-black/35">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="font-size-slider"
+              className="text-xs font-bold text-slate-800 dark:text-slate-100"
+            >
+              {lang === 'en' ? 'Output Font Size' : 'आउटपुट फ़ॉन्ट साइज़'}
+            </label>
+            <div className="flex items-center gap-2">
+              <span
+                data-testid="font-size-value"
+                className="tabular-nums text-xs font-extrabold text-orange-600 dark:text-amber-400"
+              >
+                {clampedSize}px
+              </span>
+              {clampedSize !== DEFAULT_OUTPUT_FONT_SIZE && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onFeedback();
+                    onChangeOutputFontSize(DEFAULT_OUTPUT_FONT_SIZE);
+                  }}
+                  aria-label={lang === 'en' ? 'Reset font size to 16px' : 'फ़ॉन्ट साइज़ रीसेट करें'}
+                  className="inline-flex h-6 items-center gap-1 rounded-md border border-slate-300 bg-white/80 px-1.5 text-[11px] font-bold text-slate-700 hover:border-orange-500 dark:border-white/15 dark:bg-black/50 dark:text-slate-200"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>{lang === 'en' ? 'Reset' : 'रीसेट'}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-1.5 flex items-center gap-2.5">
+            <span className="tabular-nums text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {MIN_OUTPUT_FONT_SIZE}px
+            </span>
+            <input
+              id="font-size-slider"
+              data-testid="font-size-slider"
+              type="range"
+              min={MIN_OUTPUT_FONT_SIZE}
+              max={MAX_OUTPUT_FONT_SIZE}
+              step={1}
+              value={clampedSize}
+              onChange={(e) => onChangeOutputFontSize(Number(e.target.value))}
+              className="h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-lg bg-slate-300 accent-orange-500 dark:bg-zinc-700"
+            />
+            <span className="tabular-nums text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {MAX_OUTPUT_FONT_SIZE}px
+            </span>
+          </div>
+        </div>
+
+        {/* Clear 1-line note explaining direct Unicode pasting */}
+        <p className="mt-2.5 text-xs text-slate-600 dark:text-slate-300">
+          {lang === 'en'
+            ? 'Unicode fonts paste directly into WhatsApp, Instagram, YouTube, and games without installing a separate keyboard.'
+            : 'यूनिकोड फ़ॉन्ट बिना अलग कीबोर्ड इंस्टॉल किए सीधे WhatsApp, Instagram, YouTube और गेम्स में पेस्ट होते हैं।'}
+        </p>
+
+        {/* Category Filter Buttons */}
+        <div
+          className="no-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto pb-0.5"
+          role="group"
+          aria-label={lang === 'en' ? 'Filter font categories' : 'फ़ॉन्ट श्रेणी चुनें'}
+        >
+          {categories.map((cat) => {
+            const active = category === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => {
+                  onFeedback();
+                  setCategory(cat.id);
+                }}
+                aria-pressed={active}
+                className={`h-9 shrink-0 rounded-lg border px-3 text-xs font-bold whitespace-nowrap transition-colors ${
+                  active
+                    ? 'border-orange-500 bg-orange-600 text-white'
+                    : 'border-slate-200 bg-white/65 text-slate-700 hover:border-orange-400 dark:border-white/15 dark:bg-black/40 dark:text-slate-200'
+                }`}
+              >
+                {cat.label[lang]}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Instant Search Filter Bar */}
+      <section
+        data-testid="font-search-bar"
+        className="rr-glass-card rounded-2xl p-3 sm:p-3.5 space-y-2"
+      >
+        <div className="relative flex items-center">
+          <Search width={16} height={16} className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
+          <input
+            id="font-search-filter"
+            data-testid="font-search-input"
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={
+              lang === 'en'
+                ? 'Search 67+ styles by name or category (e.g. bold, gothic, script)...'
+                : 'नाम या स्टाइल से खोजें (जैसे bold, gothic, script)...'
+            }
+            className="h-10 w-full rounded-xl border border-slate-300 bg-white/80 pl-9 pr-24 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none dark:border-white/15 dark:bg-black/45 dark:text-white dark:placeholder:text-slate-500"
+          />
+          <div className="absolute right-2 flex items-center gap-1.5">
+            {searchQuery && (
+              <button
+                type="button"
+                data-testid="clear-search-btn"
+                onClick={() => {
+                  onFeedback();
+                  setSearchQuery('');
+                }}
+                aria-label={lang === 'en' ? 'Clear search filter' : 'सर्च साफ करें'}
+                className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              >
+                <X width={14} height={14} className="h-3.5 w-3.5" />
+              </button>
+            )}
+            <span
+              data-testid="search-results-count"
+              className="tabular-nums rounded-md bg-slate-200/80 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-white/10 dark:text-slate-200"
+            >
+              {filteredStyles.length}
+            </span>
+          </div>
+        </div>
+
+        {/* Quick Style Filter Chips */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            {lang === 'en' ? 'Quick:' : 'त्वरित:'}
+          </span>
+          {['Bold', 'Gothic', 'Script', 'Bubble', 'Italic', 'Spaced', 'Glitch'].map((tag) => {
+            const active = searchQuery.toLowerCase() === tag.toLowerCase();
+            return (
+              <button
+                key={tag}
+                type="button"
+                data-testid={`quick-filter-${tag.toLowerCase()}`}
+                onClick={() => {
+                  onFeedback();
+                  setSearchQuery(active ? '' : tag);
+                }}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  active
+                    ? 'border border-orange-500 bg-orange-600 text-white'
+                    : 'border border-slate-200 bg-white/60 text-slate-700 hover:border-orange-400 dark:border-white/10 dark:bg-black/35 dark:text-slate-300'
+                }`}
+              >
+                {tag}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Live Generated Unicode Styles List */}
+      {filteredStyles.length === 0 ? (
+        <div
+          data-testid="no-fonts-found"
+          className="rr-glass-card flex flex-col items-center justify-center rounded-2xl p-8 text-center"
+        >
+          <Search className="h-8 w-8 text-slate-400 dark:text-slate-500" />
+          <div className="mt-2 text-sm font-bold text-slate-900 dark:text-white">
+            {lang === 'en'
+              ? `No styles matching "${searchQuery}"`
+              : `"${searchQuery}" से मिलता कोई स्टाइल नहीं`}
+          </div>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            {lang === 'en'
+              ? 'Try searching for bold, script, gothic, bubble, or cursive.'
+              : 'bold, script, gothic या bubble लिखकर खोजें।'}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              onFeedback();
+              setSearchQuery('');
+            }}
+            className="mt-3.5 inline-flex h-9 items-center rounded-xl bg-orange-600 px-4 text-xs font-bold text-white hover:bg-orange-500"
+          >
+            {lang === 'en' ? 'Show All Styles' : 'सभी स्टाइल दिखाएं'}
+          </button>
+        </div>
+      ) : (
+        <div
+          data-testid="font-styles-grid"
+          className="grid grid-cols-1 gap-2.5 md:grid-cols-2"
+        >
+          {filteredStyles.map((style) => {
+            const isSaved = savedSet.has(style.output);
+            const justCopied = copiedId === style.id;
+            return (
+              <div
+                key={style.id}
+                data-testid={`font-card-${style.id}`}
+                className="rr-result-card rr-glass-tile flex items-center justify-between gap-3 rounded-xl px-3.5 py-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-300">
+                    {style.name}
+                  </div>
+                  <div
+                    className={`mt-0.5 break-all font-medium leading-snug text-slate-900 dark:text-white ${outputSizeClass}`}
+                    data-testid={`font-output-${style.id}`}
+                  >
+                    {style.output}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onToggleFavorite({
+                        kind: 'font',
+                        label: style.name,
+                        text: style.output,
+                      })
+                    }
+                    aria-label={
+                      isSaved
+                        ? `${lang === 'en' ? 'Remove saved' : 'हटाएं'} ${style.name}`
+                        : `${lang === 'en' ? 'Save' : 'सेव करें'} ${style.name}`
+                    }
+                    aria-pressed={isSaved}
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-colors ${
+                      isSaved
+                        ? 'border-amber-500/60 bg-amber-500/20 text-amber-600 dark:text-amber-300'
+                        : 'border-slate-200 bg-white/65 text-slate-600 hover:border-orange-400 dark:border-white/15 dark:bg-black/40 dark:text-slate-300'
+                    }`}
+                  >
+                    <Bookmark width={16} height={16} className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(style.id, style.name, style.output)}
+                    aria-label={`${lang === 'en' ? 'Copy' : 'कॉपी'} ${style.name}`}
+                    className="inline-flex h-10 min-w-[76px] items-center justify-center gap-1.5 rounded-lg bg-orange-600 px-3 text-xs font-bold text-white shadow-sm hover:bg-orange-500 active:scale-[0.98]"
+                  >
+                    {justCopied ? (
+                      <>
+                        <Check width={14} height={14} className="h-3.5 w-3.5" />
+                        <span>{lang === 'en' ? 'Copied' : 'कॉपी'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy width={14} height={14} className="h-3.5 w-3.5" />
+                        <span>{lang === 'en' ? 'Copy' : 'कॉपी'}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};

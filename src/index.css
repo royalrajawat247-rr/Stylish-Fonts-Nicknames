@@ -1,0 +1,235 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+    --font-body: 'DM Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html {
+    font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smoked Translucent Glass Surfaces letting live 3D motion shine clearly behind every tab */
+.rr-glass-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(157, 78, 221, 0.24);
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.06);
+}
+
+.dark .rr-glass-card {
+  background: rgba(10, 10, 15, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(157, 78, 221, 0.28);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+.rr-glass-tile {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(157, 78, 221, 0.24);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+.dark .rr-glass-tile {
+  background: rgba(10, 10, 15, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(157, 78, 221, 0.28);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.rr-result-card {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, box-shadow;
+}
+
+.rr-result-card:hover {
+  transform: scale(1.018) translateY(-1px);
+  box-shadow: 0 8px 28px rgba(249, 115, 22, 0.28), 0 2px 8px rgba(157, 78, 221, 0.2);
+  border-color: rgba(249, 115, 22, 0.6);
+}
+
+.rr-result-card:active {
+  transform: scale(0.982) translateY(1px);
+  box-shadow: 0 2px 10px rgba(249, 115, 22, 0.2);
+}
+
+.dark .rr-result-card:hover {
+  box-shadow: 0 10px 32px rgba(249, 115, 22, 0.38), 0 2px 12px rgba(157, 78, 221, 0.35);
+  border-color: rgba(249, 115, 22, 0.7);
+}
+
+.rr-ad-frame {
+  width: 300px;
+  height: 250px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+}
+
+.dark .rr-ad-frame {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+@keyframes rrBadgeFloat3D {
+  0%, 100% {
+    transform: rotateX(10deg) rotateY(-14deg);
+  }
+  50% {
+    transform: rotateX(-8deg) rotateY(14deg);
+  }
+}
+
+/* True CSS 3D Glossy RR Badge */
+.rr-badge-3d-wrap {
+  perspective: 520px;
+}
+
+.rr-badge-3d {
+  transform-style: preserve-3d;
+  animation: rrBadgeFloat3D 5s ease-in-out infinite;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.rr-badge-3d:hover {
+  animation-play-state: paused;
+  transform: rotateX(0deg) rotateY(0deg) scale(1.04);
+}
+
+.rr-badge-3d:active {
+  transform: rotateX(6deg) rotateY(-6deg) translateY(1px) scale(0.97);
+}
+
+@keyframes rrOrbShimmer {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.06);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes rrPulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.55;
+  }
+}
+
+.rr-orb-shimmer {
+  animation: rrOrbShimmer 10s linear infinite;
+  will-change: transform;
+}
+
+.rr-pulse-dot {
+  animation: rrPulseDot 1.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Plain CSS 10px Chevron Span for expandable cards & FAQ rows */
+.rr-chevron {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  flex-shrink: 0;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rr-chevron-open {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-orb-shimmer,
+  .rr-pulse-dot {
+    animation: none !important;
+  }
+}
+
+@keyframes spin3DLogo {
+  0% {
+    transform: perspective(420px) rotateX(10deg) rotateY(0deg);
+  }
+  100% {
+    transform: perspective(420px) rotateX(10deg) rotateY(360deg);
+  }
+}
+
+@keyframes spinNeonHalo {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+
+.rr-spin-3d-coin {
+  transform-style: preserve-3d;
+  animation: spin3DLogo 6s linear infinite;
+  will-change: transform;
+}
+
+.rr-spin-halo {
+  animation: spinNeonHalo 5s linear infinite;
+  will-change: transform;
+}
+
+@keyframes rrPillBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.rr-3d-pill-btn {
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #c2410c 100%);
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35), 0 2px 0 #9a3412;
+  animation: rrPillBob 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-3d-pill-btn {
+    animation: none;
+  }
+}
+
+

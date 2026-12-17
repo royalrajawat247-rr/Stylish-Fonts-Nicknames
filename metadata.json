@@ -1,0 +1,6 @@
+{
+  "name": "Stylish Fonts & Nickname Generator",
+  "description": "100% offline stylish text, fancy Unicode fonts, Instagram bio fonts, and gamer nickname symbols generator by RR Tech Labs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

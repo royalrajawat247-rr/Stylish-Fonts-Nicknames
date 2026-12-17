@@ -1,0 +1,51 @@
+export type Language = 'en' | 'hi';
+
+export type MainTab = 'fonts' | 'nicknames' | 'tools' | 'suite';
+
+export type ThemeSceneId =
+  | 'amoled-orbs-brahmand'
+  | 'amoled-emerald-leaves'
+  | 'amoled-galaxy-prism'
+  | 'crisp-light-leaves';
+
+export type FontCategory =
+  | 'all'
+  | 'serif-sans'
+  | 'script-gothic'
+  | 'boxed-bubble'
+  | 'aesthetic-fx'
+  | 'aesthetic'
+  | 'gothic'
+  | 'cursive'
+  | 'symbols';
+
+export type NicknameCategory = 'all' | 'royal' | 'fire' | 'minimal' | 'cute';
+
+export type AudioClickProfile = 'off' | 'glass' | 'mechanical';
+
+export interface BilingualText {
+  en: string;
+  hi: string;
+}
+
+export interface FontStyleItem {
+  id: string;
+  name: string;
+  category: Exclude<FontCategory, 'all'>;
+  output: string;
+}
+
+export interface NicknameResultItem {
+  id: string;
+  templateName: string;
+  category: Exclude<NicknameCategory, 'all'>;
+  output: string;
+}
+
+export interface SavedFavoriteItem {
+  id: string;
+  kind: 'font' | 'nickname';
+  label: string;
+  text: string;
+  createdAt: number;
+}
