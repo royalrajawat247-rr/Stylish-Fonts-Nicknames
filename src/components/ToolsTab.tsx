@@ -136,9 +136,10 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
     markCopied(item.id);
   };
 
-  const handleWhatsAppShare = (text: string) => {
+  const handleWhatsAppLinkClick = (text: string, label: string) => {
     onFeedback();
-    window.location.assign(buildWhatsAppShareUrl(text));
+    navigator.clipboard?.writeText(text).catch(() => {});
+    onCopyText(text, label);
   };
 
   const handleCipherModeSwitch = (nextMode: 'morse' | 'binary') => {
@@ -180,7 +181,7 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
             data-testid="saved-empty-state"
             className="mt-3 flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center dark:border-white/20"
           >
-            <Bookmark className="h-5 w-5 text-orange-500" />
+            <Bookmark width={20} height={20} className="h-5 w-5 text-orange-500" />
             <div className="mt-1.5 text-sm font-bold text-slate-900 dark:text-white">
               {lang === 'en' ? 'No Saved Favorites Yet' : 'अभी कोई पसंदीदा सेव नहीं है'}
             </div>
@@ -228,12 +229,12 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
                     >
                       {justCopied ? (
                         <>
-                          <Check className="h-3.5 w-3.5" />
+                          <Check width={14} height={14} className="h-3.5 w-3.5" />
                           <span>{lang === 'en' ? 'Copied' : 'कॉपी'}</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5" />
+                          <Copy width={14} height={14} className="h-3.5 w-3.5" />
                           <span>{lang === 'en' ? 'Copy' : 'कॉपी'}</span>
                         </>
                       )}
@@ -254,14 +255,16 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
                       <ImageDown width={16} height={16} className="h-4 w-4" />
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleWhatsAppShare(item.text)}
+                    <a
+                      href={buildWhatsAppShareUrl(item.text)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => handleWhatsAppLinkClick(item.text, item.label)}
                       aria-label={`${lang === 'en' ? 'Share on WhatsApp' : 'WhatsApp पर शेयर करें'}: ${item.label}`}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white/80 text-emerald-600 hover:border-emerald-500 dark:border-white/15 dark:bg-black/45 dark:text-emerald-400"
                     >
-                      <Share2 className="h-4 w-4" />
-                    </button>
+                      <Share2 width={16} height={16} className="h-4 w-4" />
+                    </a>
 
                     <button
                       type="button"
@@ -272,7 +275,7 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
                       aria-label={`${lang === 'en' ? 'Delete' : 'हटाएं'} ${item.label}`}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white/80 text-rose-600 hover:border-rose-500 dark:border-white/15 dark:bg-black/45 dark:text-rose-400"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 width={16} height={16} className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
@@ -319,7 +322,7 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
                   : 'text-slate-700 hover:text-slate-900 dark:text-slate-300'
               }`}
             >
-              <Instagram className="h-3.5 w-3.5" />
+              <Instagram width={14} height={14} className="h-3.5 w-3.5" />
               <span>{lang === 'en' ? 'Insta Bio' : 'इंस्टा बायो'}</span>
             </button>
             <button
@@ -336,7 +339,7 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
                   : 'text-slate-700 hover:text-slate-900 dark:text-slate-300'
               }`}
             >
-              <Gamepad2 className="h-3.5 w-3.5" />
+              <Gamepad2 width={14} height={14} className="h-3.5 w-3.5" />
               <span>{lang === 'en' ? 'BGMI / FF Lobby' : 'BGMI / FF लॉबी'}</span>
             </button>
           </div>
@@ -705,12 +708,12 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
             >
               {copiedId === 'bio-spacer' ? (
                 <>
-                  <Check className="h-3.5 w-3.5" />
+                  <Check width={14} height={14} className="h-3.5 w-3.5" />
                   <span>{lang === 'en' ? 'Copied with Invisible Breaks' : 'कॉपी हो गया'}</span>
                 </>
               ) : (
                 <>
-                  <Copy className="h-3.5 w-3.5" />
+                  <Copy width={14} height={14} className="h-3.5 w-3.5" />
                   <span>{lang === 'en' ? 'Copy Bio with Invisible Line-Breaks' : 'बायो कॉपी करें'}</span>
                 </>
               )}
@@ -858,15 +861,17 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
               {copiedId === 'repeater' ? <Check width={14} height={14} className="h-3.5 w-3.5" /> : <Copy width={14} height={14} className="h-3.5 w-3.5" />}
               <span>{lang === 'en' ? 'Copy Repeated Text' : 'कॉपी करें'}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => handleWhatsAppShare(repeatedOutput)}
+            <a
+              href={buildWhatsAppShareUrl(repeatedOutput)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => handleWhatsAppLinkClick(repeatedOutput, `${repeatCount}x Text`)}
               aria-label={lang === 'en' ? 'Share repeated text on WhatsApp' : 'WhatsApp पर शेयर करें'}
               className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white/80 px-3.5 text-xs font-bold text-emerald-600 hover:border-emerald-500 dark:border-white/15 dark:bg-black/45 dark:text-emerald-400"
             >
               <Share2 width={14} height={14} className="h-3.5 w-3.5" />
               <span>WhatsApp</span>
-            </button>
+            </a>
           </div>
         </div>
       </section>
@@ -965,7 +970,7 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
               }}
               className="mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-purple-600 px-3 text-xs font-bold text-white hover:bg-purple-500"
             >
-              {copiedId === 'zalgo' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedId === 'zalgo' ? <Check width={14} height={14} className="h-3.5 w-3.5" /> : <Copy width={14} height={14} className="h-3.5 w-3.5" />}
               <span>{lang === 'en' ? 'Copy Glitch Text' : 'ग्लिच टेक्स्ट कॉपी'}</span>
             </button>
           </div>
@@ -1041,7 +1046,7 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
                 }}
                 className="inline-flex h-7 items-center gap-1 rounded-md border border-slate-300 bg-white/80 px-2 text-[11px] font-bold text-slate-800 hover:border-cyan-500 dark:border-white/15 dark:bg-black/50 dark:text-white"
               >
-                {copiedId === 'cipher-plain' ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                {copiedId === 'cipher-plain' ? <Check width={12} height={12} className="h-3 w-3 text-emerald-500" /> : <Copy width={12} height={12} className="h-3 w-3" />}
                 <span>{lang === 'en' ? 'Copy' : 'कॉपी'}</span>
               </button>
             </div>
@@ -1082,7 +1087,7 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
                 }}
                 className="inline-flex h-7 items-center gap-1 rounded-md bg-cyan-600 px-2.5 text-[11px] font-bold text-white hover:bg-cyan-500"
               >
-                {copiedId === 'cipher-encoded' ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                {copiedId === 'cipher-encoded' ? <Check width={12} height={12} className="h-3 w-3" /> : <Copy width={12} height={12} className="h-3 w-3" />}
                 <span>{lang === 'en' ? 'Copy' : 'कॉपी'}</span>
               </button>
             </div>

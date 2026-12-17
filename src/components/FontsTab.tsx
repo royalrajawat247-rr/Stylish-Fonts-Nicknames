@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Bookmark, Check, Copy, Eraser, ImageDown, Layers, RotateCcw, Search, X } from 'lucide-react';
 import { generateStyledFonts, TOTAL_FONT_STYLE_COUNT } from '../utils/unicodeFonts';
+import { applyTrendingPhrase, TRENDING_PHRASE_PRESETS } from '../utils/trendingPhrases';
 import type { BadgeExportItem, FontCategory, Language, SavedFavoriteItem } from '../types';
 import { QuickEmojiBar } from './QuickEmojiBar';
 
@@ -171,7 +172,47 @@ export const FontsTab: React.FC<FontsTabProps> = ({
           </span>
         </div>
 
-        <div className="mt-2.5 flex items-center gap-2">
+        {/* Quick-Access Trending Phrases Pill Bar */}
+        <div
+          data-testid="trending-phrases-bar"
+          role="group"
+          aria-label={lang === 'en' ? 'Quick trending phrases' : 'ट्रेंडिंग वाक्यांश चुनें'}
+          className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5"
+        >
+          <span className="shrink-0 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+            {lang === 'en' ? 'Trending:' : 'ट्रेंडिंग:'}
+          </span>
+          {TRENDING_PHRASE_PRESETS.map((preset) => {
+            const sample = applyTrendingPhrase(preset.sampleText);
+            const active = text === sample;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                data-testid={`trending-pill-${preset.id}`}
+                aria-pressed={active}
+                title={
+                  lang === 'en'
+                    ? `Insert "${sample}"`
+                    : `"${sample}" डालें`
+                }
+                onClick={() => {
+                  onFeedback();
+                  onChangeText(sample);
+                }}
+                className={`inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-[11px] font-bold whitespace-nowrap transition-all active:scale-95 ${
+                  active
+                    ? 'border-orange-500 bg-orange-600 text-white shadow-sm'
+                    : 'border-purple-400/35 bg-white/75 text-slate-800 hover:border-orange-500 hover:bg-orange-500/10 dark:border-white/15 dark:bg-black/45 dark:text-slate-100'
+                }`}
+              >
+                {preset.label[lang]}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-2 flex items-center gap-2">
           <input
             id="font-input-box"
             data-testid="font-text-input"
@@ -223,7 +264,7 @@ export const FontsTab: React.FC<FontsTabProps> = ({
                   aria-label={lang === 'en' ? 'Reset font size to 16px' : 'फ़ॉन्ट साइज़ रीसेट करें'}
                   className="inline-flex h-6 items-center gap-1 rounded-md border border-slate-300 bg-white/80 px-1.5 text-[11px] font-bold text-slate-700 hover:border-orange-500 dark:border-white/15 dark:bg-black/50 dark:text-slate-200"
                 >
-                  <RotateCcw className="h-3 w-3" />
+                  <RotateCcw width={12} height={12} className="h-3 w-3" />
                   <span>{lang === 'en' ? 'Reset' : 'रीसेट'}</span>
                 </button>
               )}
@@ -432,7 +473,7 @@ export const FontsTab: React.FC<FontsTabProps> = ({
           data-testid="no-fonts-found"
           className="rr-glass-card flex flex-col items-center justify-center rounded-2xl p-8 text-center"
         >
-          <Search className="h-8 w-8 text-slate-400 dark:text-slate-500" />
+          <Search width={32} height={32} className="h-8 w-8 text-slate-400 dark:text-slate-500" />
           <div className="mt-2 text-sm font-bold text-slate-900 dark:text-white">
             {lang === 'en'
               ? `No styles matching "${searchQuery}"`

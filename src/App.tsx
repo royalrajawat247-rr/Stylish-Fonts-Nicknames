@@ -214,7 +214,12 @@ export default function App() {
   ];
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden pb-24">
+    <div
+      className={`relative min-h-screen overflow-x-hidden ${
+        mainTab === 'tools' ? '' : 'pb-24'
+      }`}
+      style={mainTab === 'tools' ? { paddingBottom: '64px' } : undefined}
+    >
       {/* Lively 60fps Low-Battery 3D Canvas Background */}
       <Font3DCanvas key={scene} scene={scene} />
 

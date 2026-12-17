@@ -19,7 +19,6 @@ import {
 } from '../data/appSuite';
 import { AppSuiteIcon, GlossyInstagramIcon, GlossyTelegramIcon } from './BrandAndAppIcons';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { buildWhatsAppShareUrl } from '../utils/nicknameGenerator';
 import type { Language } from '../types';
 
 interface SuiteTabProps {
@@ -55,16 +54,6 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
     } catch {
       onNotify(SUPPORT_EMAIL);
     }
-  };
-
-  const handleShareWhatsApp = () => {
-    onFeedback();
-    const message =
-      lang === 'en'
-        ? 'Stylish Fonts & Nickname Generator by RR Tech Labs — 67 Unicode bio fonts & FF/BGMI gamer symbols offline!'
-        : 'RR Tech Labs का Stylish Fonts & Nickname Generator देखें — 67 स्टाइलिश फ़ॉन्ट व गेमर निकनेम ऑफलाइन!';
-    const waUrl = buildWhatsAppShareUrl(message, window.location.origin);
-    window.location.assign(waUrl);
   };
 
   const handlePWAInstallClick = async () => {

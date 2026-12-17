@@ -24,19 +24,8 @@ jobs:
       - name: Build app
         run: npm run build
 
-      - name: Ensure firebase.json exists
-        run: |
-          if [ ! -f firebase.json ]; then
-            cat > firebase.json << 'EOF'
-          {
-            "hosting": {
-              "public": "dist",
-              "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-              "rewrites": [{ "source": "**", "destination": "/index.html" }]
-            }
-          }
-          EOF
-          fi
+      - name: Detect output folder and write firebase.json
+        run: node -e "const fs=require('fs');const pub=fs.existsSync('dist')?'dist':fs.existsSync('build')?'build':(fs.existsSync('index.html')?'.':'dist');fs.writeFileSync('firebase.json',JSON.stringify({hosting:{public:pub,ignore:['firebase.json','**/.*','**/node_modules/**'],rewrites:[{source:'**',destination:'/index.html'}],headers:[{source:'/index.html',headers:[{key:'Cache-Control',value:'no-cache, no-store, must-revalidate'}]}]}},null,2));"
 
       - name: Deploy to Firebase Hosting live channel
         uses: FirebaseExtended/action-hosting-deploy@v0
@@ -45,5 +34,3 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
           projectId: stylish-fonts-nicknames
-                    
-          
