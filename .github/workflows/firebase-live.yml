@@ -16,7 +16,7 @@ jobs:
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: 22
 
       - name: Install dependencies
         run: npm install --legacy-peer-deps
@@ -24,23 +24,15 @@ jobs:
       - name: Build app
         run: npm run build
 
-      - name: Write firebase.json pointing to built index.html folder
-        run: |
-          PUB="."
-          if [ -f dist/index.html ]; then PUB="dist"; fi
-          if [ -f build/index.html ]; then PUB="build"; fi
-          node -e "const fs=require('fs'); const cfg={hosting:{public:process.argv[1],ignore:['firebase.json','**/.*','**/node_modules/**','.github/**'],headers:[{source:'/index.html',headers:[{key:'Cache-Control',value:'no-cache, no-store, must-revalidate'}]},{source:'/sw.js',headers:[{key:'Cache-Control',value:'no-cache, no-store, must-revalidate'}]}],rewrites:[{source:'**',destination:'/index.html'}]}}; fs.writeFileSync('firebase.json', JSON.stringify(cfg,null,2));" "$PUB"
+      - name: Verify dist output
+        run: test -f dist/index.html
 
-      - name: Deploy directly to Firebase Hosting live channel
+      - name: Deploy to Firebase Hosting live
         env:
           GOOGLE_APPLICATION_CREDENTIALS: /tmp/firebase-sa.json
           FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
-          if [ -z "$FIREBASE_SA" ]; then
-            echo "ERROR: Missing repository secret FIREBASE_SERVICE_ACCOUNT"
-            exit 1
-          fi
+          test -n "$FIREBASE_SA"
           printf '%s' "$FIREBASE_SA" > /tmp/firebase-sa.json
-          npm install --no-save firebase-tools@13.29.1
-          npx --no-install firebase deploy --only hosting --project stylish-fonts-nicknames --non-interactive
+          npx --yes firebase-tools@13.29.1 deploy --only hosting --project stylish-fonts-nicknames --non-interactive
           rm -f /tmp/firebase-sa.json
