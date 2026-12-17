@@ -1,4 +1,4 @@
-name: Deploy Live to Firebase Hosting
+name: Deploy Stylish Fonts & Nicknames Live
 
 on:
   push:
@@ -18,33 +18,28 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Verify Node version
-        run: node -v
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
 
-      - name: Install project dependencies if package.json exists
-        run: |
-          if [ -f package.json ]; then
-            npm install --legacy-peer-deps
-          fi
+      - name: Build app
+        run: npm run build
 
-      - name: Build project if build script exists
-        run: |
-          if [ -f package.json ] && node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts.build ? 0 : 1)"; then
-            npm run build
-          fi
-
-      - name: Write firebase.json pointing to real built index.html folder
+      - name: Write firebase.json pointing to built index.html folder
         run: |
           PUB="."
           if [ -f dist/index.html ]; then PUB="dist"; fi
           if [ -f build/index.html ]; then PUB="build"; fi
           node -e "const fs=require('fs'); const cfg={hosting:{public:process.argv[1],ignore:['firebase.json','**/.*','**/node_modules/**','.github/**'],headers:[{source:'/index.html',headers:[{key:'Cache-Control',value:'no-cache, no-store, must-revalidate'}]},{source:'/sw.js',headers:[{key:'Cache-Control',value:'no-cache, no-store, must-revalidate'}]}],rewrites:[{source:'**',destination:'/index.html'}]}}; fs.writeFileSync('firebase.json', JSON.stringify(cfg,null,2));" "$PUB"
 
-      - name: Authenticate with FIREBASE_SERVICE_ACCOUNT and deploy directly
+      - name: Deploy directly to Firebase Hosting live channel
         env:
           GOOGLE_APPLICATION_CREDENTIALS: /tmp/firebase-sa.json
           FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
+          if [ -z "$FIREBASE_SA" ]; then
+            echo "ERROR: Missing repository secret FIREBASE_SERVICE_ACCOUNT"
+            exit 1
+          fi
           printf '%s' "$FIREBASE_SA" > /tmp/firebase-sa.json
           npm install --no-save firebase-tools@13.29.1
           npx --no-install firebase deploy --only hosting --project stylish-fonts-nicknames --non-interactive

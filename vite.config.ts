@@ -45,7 +45,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          cacheId: 'sf-v12-20261217',
+          cacheId: 'sf-v13-20261217',
           cleanupOutdatedCaches: true,
           skipWaiting: true,
           clientsClaim: true,
@@ -60,7 +60,7 @@ export default defineConfig(() => {
                   url.pathname.endsWith('/index.html')),
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'sf-html-v12-20261217',
+                cacheName: 'sf-html-v13-20261217',
                 networkTimeoutSeconds: 3,
                 cacheableResponse: {
                   statuses: [200],
