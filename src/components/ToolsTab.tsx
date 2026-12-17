@@ -6,6 +6,7 @@ import {
   Copy,
   Eye,
   Gamepad2,
+  ImageDown,
   Instagram,
   Repeat,
   Share2,
@@ -26,7 +27,7 @@ import {
   repeatStyledText,
   type RepeatSeparator,
 } from '../utils/offlineTools';
-import type { Language, SavedFavoriteItem } from '../types';
+import type { BadgeExportItem, Language, SavedFavoriteItem } from '../types';
 import { Glossy3DRREmblem } from './Glossy3DRREmblem';
 
 interface ToolsTabProps {
@@ -36,6 +37,7 @@ interface ToolsTabProps {
   onCopyText: (value: string, label: string) => void;
   onToggleFavorite: (item: Omit<SavedFavoriteItem, 'id' | 'createdAt'>) => void;
   onDeleteFavorite: (id: string) => void;
+  onExportPng: (items: BadgeExportItem[]) => void;
   onFeedback: () => void;
 }
 
@@ -70,6 +72,7 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
   onCopyText,
   onToggleFavorite,
   onDeleteFavorite,
+  onExportPng,
   onFeedback,
 }) => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -234,6 +237,21 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
                           <span>{lang === 'en' ? 'Copy' : 'कॉपी'}</span>
                         </>
                       )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onFeedback();
+                        onExportPng([
+                          { id: item.id, label: item.label, output: item.text },
+                        ]);
+                      }}
+                      aria-label={`${lang === 'en' ? 'Export PNG badge' : 'PNG बैज एक्सपोर्ट'}: ${item.label}`}
+                      title={lang === 'en' ? 'Export PNG Badge' : 'PNG बैज डाउनलोड'}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white/80 text-purple-600 hover:border-purple-500 dark:border-white/15 dark:bg-black/45 dark:text-purple-400"
+                    >
+                      <ImageDown width={16} height={16} className="h-4 w-4" />
                     </button>
 
                     <button

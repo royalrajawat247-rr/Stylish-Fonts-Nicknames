@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Bookmark, Check, Copy, Eraser, RotateCcw, Search, X } from 'lucide-react';
+import { Bookmark, Check, Copy, Eraser, ImageDown, Layers, RotateCcw, Search, X } from 'lucide-react';
 import { generateStyledFonts, TOTAL_FONT_STYLE_COUNT } from '../utils/unicodeFonts';
-import type { FontCategory, Language, SavedFavoriteItem } from '../types';
+import type { BadgeExportItem, FontCategory, Language, SavedFavoriteItem } from '../types';
 import { QuickEmojiBar } from './QuickEmojiBar';
 
 export const MIN_OUTPUT_FONT_SIZE = 13;
@@ -36,6 +36,7 @@ interface FontsTabProps {
   favorites: SavedFavoriteItem[];
   onCopyText: (value: string, label: string) => void;
   onToggleFavorite: (item: Omit<SavedFavoriteItem, 'id' | 'createdAt'>) => void;
+  onExportPng: (items: BadgeExportItem[]) => void;
   onFeedback: () => void;
 }
 
@@ -48,11 +49,14 @@ export const FontsTab: React.FC<FontsTabProps> = ({
   favorites,
   onCopyText,
   onToggleFavorite,
+  onExportPng,
   onFeedback,
 }) => {
   const [category, setCategory] = useState<FontCategory>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [selectMode, setSelectMode] = useState<boolean>(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const styles = useMemo(() => generateStyledFonts(text, category), [text, category]);
 
@@ -128,6 +132,28 @@ export const FontsTab: React.FC<FontsTabProps> = ({
       setCopiedId((prev) => (prev === id ? null : prev));
     }, 1500);
   };
+
+  const toggleSelectStyle = (id: string) => {
+    onFeedback();
+    setSelectedIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((item) => item !== id);
+      }
+      if (prev.length >= 5) {
+        return [...prev.slice(1), id];
+      }
+      return [...prev, id];
+    });
+  };
+
+  const selectedBadgeItems: BadgeExportItem[] = useMemo(() => {
+    const allGenerated = generateStyledFonts(text, 'all');
+    const byId = new Map(allGenerated.map((s) => [s.id, s]));
+    return selectedIds
+      .map((id) => byId.get(id))
+      .filter((s): s is NonNullable<typeof s> => Boolean(s))
+      .map((s) => ({ id: s.id, label: s.name, output: s.output }));
+  }, [selectedIds, text]);
 
   return (
     <div className="space-y-3">
@@ -306,33 +332,98 @@ export const FontsTab: React.FC<FontsTabProps> = ({
           </div>
         </div>
 
-        {/* Quick Style Filter Chips */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-            {lang === 'en' ? 'Quick:' : 'त्वरित:'}
-          </span>
-          {['Bold', 'Gothic', 'Script', 'Bubble', 'Italic', 'Spaced', 'Glitch'].map((tag) => {
-            const active = searchQuery.toLowerCase() === tag.toLowerCase();
-            return (
+        {/* Quick Style Filter Chips & Multi-PNG Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {lang === 'en' ? 'Quick:' : 'त्वरित:'}
+            </span>
+            {['Bold', 'Gothic', 'Script', 'Bubble', 'Italic', 'Spaced', 'Glitch'].map((tag) => {
+              const active = searchQuery.toLowerCase() === tag.toLowerCase();
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  data-testid={`quick-filter-${tag.toLowerCase()}`}
+                  onClick={() => {
+                    onFeedback();
+                    setSearchQuery(active ? '' : tag);
+                  }}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                    active
+                      ? 'border border-orange-500 bg-orange-600 text-white'
+                      : 'border border-slate-200 bg-white/60 text-slate-700 hover:border-orange-400 dark:border-white/10 dark:bg-black/35 dark:text-slate-300'
+                  }`}
+                >
+                  {tag}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            data-testid="toggle-multi-png-btn"
+            onClick={() => {
+              onFeedback();
+              setSelectMode((prev) => !prev);
+            }}
+            aria-pressed={selectMode}
+            className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold whitespace-nowrap transition-colors ${
+              selectMode
+                ? 'border-purple-500 bg-purple-600 text-white'
+                : 'border-slate-200 bg-white/75 text-slate-700 hover:border-orange-400 dark:border-white/15 dark:bg-black/45 dark:text-slate-200'
+            }`}
+          >
+            <Layers width={14} height={14} className="h-3.5 w-3.5" />
+            <span>{lang === 'en' ? 'Multi-PNG' : 'मल्टी-PNG'}</span>
+          </button>
+        </div>
+
+        {selectMode && (
+          <div
+            data-testid="multi-png-toolbar"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-500/35 bg-purple-500/10 px-3 py-2"
+          >
+            <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 tabular-nums">
+              {selectedBadgeItems.length}/5{' '}
+              {lang === 'en'
+                ? 'styles selected for PNG badge'
+                : 'स्टाइल PNG बैज के लिए चुने गए'}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {selectedBadgeItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onFeedback();
+                    setSelectedIds([]);
+                  }}
+                  className="h-8 rounded-lg border border-slate-300 bg-white/80 px-2.5 text-xs font-bold text-slate-700 hover:border-orange-400 dark:border-white/15 dark:bg-black/50 dark:text-slate-200"
+                >
+                  {lang === 'en' ? 'Clear' : 'साफ'}
+                </button>
+              )}
               <button
-                key={tag}
                 type="button"
-                data-testid={`quick-filter-${tag.toLowerCase()}`}
+                data-testid="export-selected-png-btn"
+                disabled={selectedBadgeItems.length === 0}
                 onClick={() => {
                   onFeedback();
-                  setSearchQuery(active ? '' : tag);
+                  onExportPng(selectedBadgeItems);
                 }}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                  active
-                    ? 'border border-orange-500 bg-orange-600 text-white'
-                    : 'border border-slate-200 bg-white/60 text-slate-700 hover:border-orange-400 dark:border-white/10 dark:bg-black/35 dark:text-slate-300'
-                }`}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-r from-orange-600 to-purple-600 px-3 text-xs font-bold text-white shadow-sm hover:brightness-110 disabled:opacity-45"
               >
-                {tag}
+                <ImageDown width={14} height={14} className="h-3.5 w-3.5" />
+                <span>
+                  {lang === 'en'
+                    ? `Export PNG (${selectedBadgeItems.length})`
+                    : `PNG एक्सपोर्ट (${selectedBadgeItems.length})`}
+                </span>
               </button>
-            );
-          })}
-        </div>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Live Generated Unicode Styles List */}
@@ -371,12 +462,36 @@ export const FontsTab: React.FC<FontsTabProps> = ({
           {filteredStyles.map((style) => {
             const isSaved = savedSet.has(style.output);
             const justCopied = copiedId === style.id;
+            const isSelected = selectedIds.includes(style.id);
             return (
               <div
                 key={style.id}
                 data-testid={`font-card-${style.id}`}
-                className="rr-result-card rr-glass-tile flex items-center justify-between gap-3 rounded-xl px-3.5 py-3"
+                className={`rr-result-card rr-glass-tile flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-3 ${
+                  justCopied ? 'rr-result-card-copied' : ''
+                } ${
+                  selectMode && isSelected
+                    ? 'border-orange-500 ring-1 ring-orange-500/60 shadow-[0_0_20px_rgba(249,115,22,0.3)]'
+                    : ''
+                }`}
               >
+                {selectMode && (
+                  <button
+                    type="button"
+                    data-testid={`select-font-${style.id}`}
+                    onClick={() => toggleSelectStyle(style.id)}
+                    aria-pressed={isSelected}
+                    aria-label={`${lang === 'en' ? 'Select for PNG badge' : 'PNG बैज के लिए चुनें'} ${style.name}`}
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                      isSelected
+                        ? 'border-orange-500 bg-orange-600 text-white'
+                        : 'border-slate-300 bg-white/80 text-transparent dark:border-white/25 dark:bg-black/50'
+                    }`}
+                  >
+                    <Check width={14} height={14} className="h-3.5 w-3.5" />
+                  </button>
+                )}
+
                 <div className="min-w-0 flex-1">
                   <div className="text-[11px] font-medium text-slate-500 dark:text-slate-300">
                     {style.name}
@@ -390,6 +505,22 @@ export const FontsTab: React.FC<FontsTabProps> = ({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid={`png-btn-${style.id}`}
+                    onClick={() => {
+                      onFeedback();
+                      onExportPng([
+                        { id: style.id, label: style.name, output: style.output },
+                      ]);
+                    }}
+                    aria-label={`${lang === 'en' ? 'Export PNG badge' : 'PNG बैज एक्सपोर्ट'} ${style.name}`}
+                    title={lang === 'en' ? 'Export PNG Badge' : 'PNG बैज डाउनलोड'}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white/65 text-slate-600 hover:border-purple-400 hover:text-purple-600 dark:border-white/15 dark:bg-black/40 dark:text-slate-300 dark:hover:text-purple-300"
+                  >
+                    <ImageDown width={16} height={16} className="h-4 w-4" />
+                  </button>
+
                   <button
                     type="button"
                     onClick={() =>
@@ -418,7 +549,7 @@ export const FontsTab: React.FC<FontsTabProps> = ({
                     type="button"
                     onClick={() => handleCopy(style.id, style.name, style.output)}
                     aria-label={`${lang === 'en' ? 'Copy' : 'कॉपी'} ${style.name}`}
-                    className="inline-flex h-10 min-w-[76px] items-center justify-center gap-1.5 rounded-lg bg-orange-600 px-3 text-xs font-bold text-white shadow-sm hover:bg-orange-500 active:scale-[0.98]"
+                    className="inline-flex h-10 min-w-[70px] items-center justify-center gap-1 rounded-lg bg-orange-600 px-2.5 text-xs font-bold text-white shadow-sm hover:bg-orange-500 active:scale-[0.98]"
                   >
                     {justCopied ? (
                       <>

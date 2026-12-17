@@ -7,8 +7,9 @@ import { NicknamesTab } from './components/NicknamesTab';
 import { ToolsTab } from './components/ToolsTab';
 import { SuiteTab } from './components/SuiteTab';
 import { RRHubSheet } from './components/RRHubSheet';
+import { PngBadgeModal } from './components/PngBadgeModal';
 import { useOnlineStatus } from './hooks/usePWAInstall';
-import type { Language, MainTab, SavedFavoriteItem, ThemeSceneId } from './types';
+import type { BadgeExportItem, Language, MainTab, SavedFavoriteItem, ThemeSceneId } from './types';
 
 const THEME_SCENES_ORDER: ThemeSceneId[] = [
   'amoled-orbs-brahmand',
@@ -76,7 +77,8 @@ export default function App() {
   );
 
   const [hubOpen, setHubOpen] = useState(false);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [pngExportItems, setPngExportItems] = useState<BadgeExportItem[]>([]);
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const isOnline = useOnlineStatus();
 
   const triggerFeedback = useCallback(() => {
@@ -90,14 +92,14 @@ export default function App() {
   }, [hapticEnabled]);
 
   const showToast = useCallback((msg: string) => {
-    setToastMsg(msg);
+    setToast({ id: Date.now() + Math.random(), text: msg });
   }, []);
 
   useEffect(() => {
-    if (!toastMsg) return;
-    const t = window.setTimeout(() => setToastMsg(null), 2200);
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), 2200);
     return () => window.clearTimeout(t);
-  }, [toastMsg]);
+  }, [toast]);
 
   // Sync Tailwind .dark class and theme-color meta tag
   useEffect(() => {
@@ -237,6 +239,7 @@ export default function App() {
               favorites={favorites}
               onCopyText={handleCopyText}
               onToggleFavorite={handleToggleFavorite}
+              onExportPng={(items) => setPngExportItems(items)}
               onFeedback={triggerFeedback}
             />
           )}
@@ -249,6 +252,7 @@ export default function App() {
               favorites={favorites}
               onCopyText={handleCopyText}
               onToggleFavorite={handleToggleFavorite}
+              onExportPng={(items) => setPngExportItems(items)}
               onFeedback={triggerFeedback}
             />
           )}
@@ -261,6 +265,7 @@ export default function App() {
               onCopyText={handleCopyText}
               onToggleFavorite={handleToggleFavorite}
               onDeleteFavorite={handleDeleteFavorite}
+              onExportPng={(items) => setPngExportItems(items)}
               onFeedback={triggerFeedback}
             />
           )}
@@ -298,13 +303,13 @@ export default function App() {
       </div>
 
       {/* Compact Toast Feedback */}
-      {toastMsg && (
+      {toast && (
         <div
           role="status"
           data-testid="status-toast"
           className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-900/95 px-4 py-2 text-xs font-bold text-white shadow-xl dark:border-white/20 dark:bg-zinc-900/95"
         >
-          {toastMsg}
+          {toast.text}
         </div>
       )}
 
@@ -365,6 +370,25 @@ export default function App() {
         lang={lang}
         onClose={() => setHubOpen(false)}
         onNavigateSuite={(t) => handleNavigateTab(t)}
+      />
+
+      {/* PNG Badge Exporter Modal */}
+      <PngBadgeModal
+        open={pngExportItems.length > 0}
+        lang={lang}
+        items={pngExportItems}
+        onRemoveItem={(id) =>
+          setPngExportItems((prev) => prev.filter((item) => item.id !== id))
+        }
+        onClose={() => setPngExportItems([])}
+        onDownloaded={(filename) =>
+          showToast(
+            lang === 'en'
+              ? `Downloaded: ${filename}`
+              : `डाउनलोड हो गया: ${filename}`
+          )
+        }
+        onFeedback={triggerFeedback}
       />
     </div>
   );

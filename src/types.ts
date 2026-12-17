@@ -49,3 +49,14 @@ export interface SavedFavoriteItem {
   text: string;
   createdAt: number;
 }
+
+export type BadgeThemeId = 'amoled-neon' | 'royal-gold' | 'cyber-cyan' | 'clean-light';
+
+export type BadgeAspectRatio = 'wide' | 'square';
+
+export interface BadgeExportItem {
+  id: string;
+  label: string;
+  output: string;
+}
+

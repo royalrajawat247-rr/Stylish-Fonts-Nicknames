@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Bookmark, Check, Copy } from 'lucide-react';
+import { Bookmark, Check, Copy, ImageDown } from 'lucide-react';
 import { CURATED_CLAN_TAGS, generateNicknames } from '../utils/nicknameGenerator';
-import type { Language, NicknameCategory, SavedFavoriteItem } from '../types';
+import type { BadgeExportItem, Language, NicknameCategory, SavedFavoriteItem } from '../types';
 import { QuickEmojiBar } from './QuickEmojiBar';
 
 interface NicknamesTabProps {
@@ -11,6 +11,7 @@ interface NicknamesTabProps {
   favorites: SavedFavoriteItem[];
   onCopyText: (value: string, label: string) => void;
   onToggleFavorite: (item: Omit<SavedFavoriteItem, 'id' | 'createdAt'>) => void;
+  onExportPng: (items: BadgeExportItem[]) => void;
   onFeedback: () => void;
 }
 
@@ -21,6 +22,7 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
   favorites,
   onCopyText,
   onToggleFavorite,
+  onExportPng,
   onFeedback,
 }) => {
   const [category, setCategory] = useState<NicknameCategory>('all');
@@ -178,7 +180,9 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
             <div
               key={item.id}
               data-testid={`nick-card-${item.id}`}
-              className="rr-result-card rr-glass-tile flex items-center justify-between gap-3 rounded-xl px-3.5 py-3"
+              className={`rr-result-card rr-glass-tile flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-3 ${
+                justCopied ? 'rr-result-card-copied' : ''
+              }`}
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -192,6 +196,21 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
               </div>
 
               <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onFeedback();
+                    onExportPng([
+                      { id: item.id, label: item.templateName, output: item.output },
+                    ]);
+                  }}
+                  aria-label={`${lang === 'en' ? 'Export PNG badge' : 'PNG बैज एक्सपोर्ट'} ${item.templateName}`}
+                  title={lang === 'en' ? 'Export PNG Badge' : 'PNG बैज डाउनलोड'}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white/75 text-slate-600 hover:border-purple-400 hover:text-purple-600 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-300 dark:hover:text-purple-300"
+                >
+                  <ImageDown width={16} height={16} className="h-4 w-4" />
+                </button>
+
                 <button
                   type="button"
                   data-testid={`save-nick-${item.id}`}
@@ -222,7 +241,7 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
                   type="button"
                   onClick={() => handleCopy(item.id, item.templateName, item.output)}
                   aria-label={`${lang === 'en' ? 'Copy' : 'कॉपी'} ${item.templateName}`}
-                  className="inline-flex h-10 min-w-[74px] items-center justify-center gap-1 rounded-lg bg-orange-600 px-3 text-xs font-bold text-white shadow-sm hover:bg-orange-500"
+                  className="inline-flex h-10 min-w-[70px] items-center justify-center gap-1 rounded-lg bg-orange-600 px-2.5 text-xs font-bold text-white shadow-sm hover:bg-orange-500"
                 >
                   {justCopied ? (
                     <>
