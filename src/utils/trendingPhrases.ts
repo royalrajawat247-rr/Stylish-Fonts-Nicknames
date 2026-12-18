@@ -23,6 +23,11 @@ export const TRENDING_PHRASE_PRESETS: readonly TrendingPhrasePreset[] = [
     sampleText: 'Instagram 👑',
   },
   {
+    id: 'cyberpunk',
+    label: { en: 'Cyberpunk ⚡', hi: 'साइबरपंक ⚡' },
+    sampleText: 'Cyberpunk ⚡',
+  },
+  {
     id: 'status-sparkle',
     label: { en: 'Status ✨', hi: 'स्टेटस ✨' },
     sampleText: 'Status ✨',

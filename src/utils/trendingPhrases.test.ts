@@ -4,11 +4,12 @@ import { TRENDING_PHRASE_PRESETS, applyTrendingPhrase } from './trendingPhrases.
 import { generateStyledFonts } from './unicodeFonts.ts';
 
 describe('trendingPhrases', () => {
-  it('provides required trending phrases including Gamer Tag, VIP Bio, Instagram 👑, and Status ✨', () => {
+  it('provides required trending phrases including Gamer Tag, VIP Bio, Instagram 👑, Cyberpunk ⚡, and Status ✨', () => {
     const labels = TRENDING_PHRASE_PRESETS.map((p) => p.label.en);
     assert.ok(labels.includes('Gamer Tag'));
     assert.ok(labels.includes('VIP Bio'));
     assert.ok(labels.includes('Instagram 👑'));
+    assert.ok(labels.includes('Cyberpunk ⚡'));
     assert.ok(labels.includes('Status ✨'));
   });
 

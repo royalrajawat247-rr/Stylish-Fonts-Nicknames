@@ -8,6 +8,7 @@ import { ToolsTab } from './components/ToolsTab';
 import { SuiteTab } from './components/SuiteTab';
 import { RRHubSheet } from './components/RRHubSheet';
 import { PngBadgeModal } from './components/PngBadgeModal';
+import { ScrollCubeWave } from './components/ScrollCubeWave';
 import { useOnlineStatus } from './hooks/usePWAInstall';
 import type { BadgeExportItem, Language, MainTab, SavedFavoriteItem, ThemeSceneId } from './types';
 
@@ -15,7 +16,7 @@ const THEME_SCENES_ORDER: ThemeSceneId[] = [
   'amoled-orbs-brahmand',
   'amoled-emerald-leaves',
   'amoled-galaxy-prism',
-  'crisp-light-leaves',
+  'amoled-crystal-aurora',
 ];
 
 const LS_KEYS = {
@@ -101,17 +102,19 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  // Sync Tailwind .dark class and theme-color meta tag
+  // Strictly keep Pure AMOLED Black (#000000) and sync theme-color & multi-color gradient tokens
   useEffect(() => {
-    const isLight = THEME_SCENE_META[scene].isLight;
-    document.documentElement.classList.toggle('dark', !isLight);
-    document.body.className = isLight
-      ? 'bg-slate-50 text-slate-900 antialiased selection:bg-orange-500/20'
-      : 'bg-black text-slate-100 antialiased selection:bg-orange-500/30';
+    document.documentElement.classList.add('dark');
+    document.body.className = 'bg-black text-slate-100 antialiased selection:bg-orange-500/30';
+
+    const [gradFrom, gradVia, gradTo] = THEME_SCENE_META[scene].gradientColors;
+    document.documentElement.style.setProperty('--rr-grad-from', gradFrom);
+    document.documentElement.style.setProperty('--rr-grad-via', gradVia);
+    document.documentElement.style.setProperty('--rr-grad-to', gradTo);
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', isLight ? '#f8fafc' : '#000000');
+      metaTheme.setAttribute('content', '#000000');
     }
     localStorage.setItem(LS_KEYS.scene, scene);
   }, [scene]);
@@ -223,6 +226,9 @@ export default function App() {
       {/* Lively 60fps Low-Battery 3D Canvas Background */}
       <Font3DCanvas key={scene} scene={scene} />
 
+      {/* Scroll-Linked S-Curve Tumbling 3D Cubes Layer (z-index: 1 behind UI) */}
+      <ScrollCubeWave />
+
       <div className="relative z-10">
         <HeaderBar
           lang={lang}
@@ -245,6 +251,7 @@ export default function App() {
               onCopyText={handleCopyText}
               onToggleFavorite={handleToggleFavorite}
               onExportPng={(items) => setPngExportItems(items)}
+              onOpenNicknames={() => handleNavigateTab('nicknames')}
               onFeedback={triggerFeedback}
             />
           )}
@@ -312,7 +319,7 @@ export default function App() {
         <div
           role="status"
           data-testid="status-toast"
-          className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-900/95 px-4 py-2 text-xs font-bold text-white shadow-xl dark:border-white/20 dark:bg-zinc-900/95"
+          className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-xl border border-white/20 bg-zinc-900/95 px-4 py-2 text-xs font-bold text-white shadow-xl"
         >
           {toast.text}
         </div>
@@ -325,10 +332,10 @@ export default function App() {
         </div>
       )}
 
-      {/* Fixed Bottom Navigation (4 Tabs: Fonts, Nicknames, Tools, Suite & Info) */}
+      {/* Fixed Bottom Navigation (4 Tabs: Fonts, Nicknames, Tools, Settings) */}
       <nav
         aria-label={lang === 'en' ? 'Primary navigation' : 'मुख्य नेविगेशन'}
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-white/10 dark:bg-black/85"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-black/85 backdrop-blur-md"
       >
         <div className="mx-auto grid h-16 max-w-5xl grid-cols-4 items-center px-1">
           {navItems.map((item) => {
@@ -338,6 +345,7 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
+                data-testid={`nav-tab-${item.id}`}
                 onClick={() => {
                   triggerFeedback();
                   handleNavigateTab(item.id);
@@ -345,8 +353,8 @@ export default function App() {
                 aria-current={active ? 'page' : undefined}
                 className={`relative flex h-full flex-col items-center justify-center gap-1 px-1 transition-colors ${
                   active
-                    ? 'text-orange-600 dark:text-amber-400'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    ? 'text-amber-400'
+                    : 'text-slate-400 hover:text-white'
                 }`}
               >
                 <div className="relative">

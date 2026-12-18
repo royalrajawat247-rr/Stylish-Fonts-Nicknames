@@ -4,10 +4,22 @@ export const URL_JOBREADY = 'https://' + 'jobready-resume-cv-maker' + '.web.app/
 export const URL_PUREPDF = 'https://' + 'purepdf-offline-pdf-scan-72f70' + '.web.app/';
 export const URL_ROYAL_VAULT = 'https://' + 'calculator-royal-vault' + '.web.app/';
 export const URL_DIGITAL_SEVA = 'https://' + 'rr-digital-seva' + '.web.app/';
+export const URL_BILLBOOK = 'https://' + 'billbook-gst-udhaar-khata' + '.web.app/';
 export const URL_INSTAGRAM =
   'https://' + 'www.instagram.com/rrtechlabs_official' + '?knvt=enFndXp4MTlqcWdy';
 export const URL_TELEGRAM = 'https://' + 't.me/' + 'rrtechlabs_official';
 export const SUPPORT_EMAIL = 'royalrajawat247' + '@' + 'gmail.com';
+
+export type AppSuiteIconKind =
+  | 'jobready'
+  | 'purepdf'
+  | 'royalvault'
+  | 'digitalseva'
+  | 'billbook'
+  | 'royalludo'
+  | 'astrovani'
+  | 'quicktools'
+  | 'royalguard';
 
 export interface AppSuiteItem {
   id: string;
@@ -15,37 +27,36 @@ export interface AppSuiteItem {
   subtitle: BilingualText;
   status: 'live' | 'coming-soon';
   statusLabel: BilingualText;
-  imageSrc?: string;
-  customSvgKind?: 'quicktools' | 'royalguard' | 'portfolio' | 'musiamp';
+  iconKind: AppSuiteIconKind;
   url?: string;
 }
 
 export const APP_SUITE_LIST: AppSuiteItem[] = [
   {
     id: 'jobready-cv',
-    name: 'JobReady CV Maker',
+    name: 'JobReady CV',
     subtitle: { en: 'Resume & CV Maker', hi: 'रिज्यूमे और सीवी मेकर' },
     status: 'live',
     statusLabel: { en: 'Live ↗', hi: 'लाइव ↗' },
-    imageSrc: '/src/assets/images/app_jobready_cv_1797424165530.jpg',
+    iconKind: 'jobready',
     url: URL_JOBREADY,
   },
   {
     id: 'purepdf-scanner',
-    name: 'PurePDF Scanner & Editor',
+    name: 'PurePDF Scanner',
     subtitle: { en: 'Offline PDF & Scan', hi: 'ऑफलाइन PDF और स्कैनर' },
     status: 'live',
     statusLabel: { en: 'Live ↗', hi: 'लाइव ↗' },
-    imageSrc: '/src/assets/images/app_purepdf_scanner_1797424165807.jpg',
+    iconKind: 'purepdf',
     url: URL_PUREPDF,
   },
   {
     id: 'royal-vault',
-    name: 'Royal Calculator Vault',
+    name: 'Royal Vault',
     subtitle: { en: 'Calculator & Privacy Vault', hi: 'कैलकुलेटर और प्राइवेसी वॉल्ट' },
     status: 'live',
     statusLabel: { en: 'Live ↗', hi: 'लाइव ↗' },
-    imageSrc: '/src/assets/images/app_royal_vault_1797424165919.jpg',
+    iconKind: 'royalvault',
     url: URL_ROYAL_VAULT,
   },
   {
@@ -57,56 +68,49 @@ export const APP_SUITE_LIST: AppSuiteItem[] = [
     },
     status: 'live',
     statusLabel: { en: 'Live ↗', hi: 'लाइव ↗' },
-    imageSrc: '/src/assets/images/app_rr_digital_seva_1797424165143.jpg',
+    iconKind: 'digitalseva',
     url: URL_DIGITAL_SEVA,
   },
   {
-    id: 'rr-portfolio-hub',
-    name: 'RR Tech Labs Portfolio Hub',
-    subtitle: { en: 'Official Creator & App Directory', hi: 'आधिकारिक ऐप डायरेक्टरी' },
-    status: 'coming-soon',
-    statusLabel: { en: 'Soon', hi: 'जल्द' },
-    customSvgKind: 'portfolio',
-  },
-  {
-    id: 'musiamp-3d',
-    name: 'MusiAmp: 3D Offline Music & Bass Pro',
-    subtitle: { en: '3D Audio Player & Equalizer', hi: '3D ऑफलाइन म्यूजिक व बास प्रो' },
-    status: 'coming-soon',
-    statusLabel: { en: 'Soon', hi: 'जल्द' },
-    customSvgKind: 'musiamp',
-  },
-  {
-    id: 'astrovani',
-    name: 'AstroVani: Desi Tarot & Kundli AI',
-    subtitle: { en: 'Desi Tarot & Kundli Guide', hi: 'देसी टैरो और कुंडली गाइड' },
-    status: 'coming-soon',
-    statusLabel: { en: 'Soon', hi: 'जल्द' },
-    imageSrc: '/src/assets/images/app_astrovani_1797424166809.jpg',
-  },
-  {
-    id: 'royal-guard',
-    name: 'Royal Guard: 3D Voice & Smart Lock',
-    subtitle: { en: '3D Voice & Privacy Lock', hi: '3D वॉइस और स्मार्ट लॉक' },
-    status: 'coming-soon',
-    statusLabel: { en: 'Soon', hi: 'जल्द' },
-    customSvgKind: 'royalguard',
-  },
-  {
-    id: 'rr-quicktools',
-    name: 'RR QuickTools Hub',
-    subtitle: { en: 'Offline Utilities & Packs', hi: 'ऑफलाइन यूटिलिटी पैक' },
-    status: 'coming-soon',
-    statusLabel: { en: 'Soon', hi: 'जल्द' },
-    customSvgKind: 'quicktools',
+    id: 'billbook-gst',
+    name: 'BillBook: GST & Udhaar Khata',
+    subtitle: { en: 'GST Billing & Udhaar Ledger', hi: 'GST बिलिंग और उधार खाता' },
+    status: 'live',
+    statusLabel: { en: 'Live ↗', hi: 'लाइव ↗' },
+    iconKind: 'billbook',
+    url: URL_BILLBOOK,
   },
   {
     id: 'royal-ludo',
     name: 'Royal Ludo: Apex Edition',
     subtitle: { en: '3D Board Game', hi: '3D बोर्ड गेम' },
     status: 'coming-soon',
-    statusLabel: { en: 'Soon', hi: 'जल्द' },
-    imageSrc: '/src/assets/images/app_royal_ludo_1797424165868.jpg',
+    statusLabel: { en: 'Coming Soon', hi: 'जल्द आ रहा है' },
+    iconKind: 'royalludo',
+  },
+  {
+    id: 'astrovani',
+    name: 'AstroVani: Desi Tarot & Kundli AI',
+    subtitle: { en: 'Desi Tarot & Kundli Guide', hi: 'देसी टैरो और कुंडली गाइड' },
+    status: 'coming-soon',
+    statusLabel: { en: 'Coming Soon', hi: 'जल्द आ रहा है' },
+    iconKind: 'astrovani',
+  },
+  {
+    id: 'rr-quicktools',
+    name: 'RR QuickTools Hub',
+    subtitle: { en: 'Offline Utilities & Packs', hi: 'ऑफलाइन यूटिलिटी पैक' },
+    status: 'coming-soon',
+    statusLabel: { en: 'Coming Soon', hi: 'जल्द आ रहा है' },
+    iconKind: 'quicktools',
+  },
+  {
+    id: 'royal-guard',
+    name: 'Royal Guard: 3D Smart Lock',
+    subtitle: { en: '3D Voice & Privacy Lock', hi: '3D वॉइस और स्मार्ट लॉक' },
+    status: 'coming-soon',
+    statusLabel: { en: 'Coming Soon', hi: 'जल्द आ रहा है' },
+    iconKind: 'royalguard',
   },
 ];
 
@@ -137,17 +141,6 @@ export const FAQ_ITEMS: FaqEntry[] = [
     answer: {
       en: 'Yes. Unlimited free favorites are saved locally in your browser storage on this device, so you can copy, share on WhatsApp, or manage them anytime with zero login.',
       hi: 'हाँ। आपके अनलिमिटेड पसंदीदा फ़ॉन्ट और निकनेम बिना किसी लॉगिन के आपके डिवाइस में सेव रहते हैं, जिन्हें आप कभी भी कॉपी या WhatsApp पर शेयर कर सकते हैं।',
-    },
-  },
-  {
-    id: 'faq-battery',
-    question: {
-      en: 'Does the 3D background drain battery?',
-      hi: 'क्या यह लाइव 3D बैकग्राउंड बैटरी की अधिक खपत करता है?',
-    },
-    answer: {
-      en: 'No. The 3D background caps pixel density at 1.5, skips heavy WebGL shaders, and pauses automatically whenever you switch tabs or lock your screen.',
-      hi: 'नहीं। यह 3D इंजन रेज़ोल्यूशन को 1.5 तक सीमित रखता है और टैब छिपने या स्क्रीन लॉक होने पर स्वतः रुक जाता है।',
     },
   },
   {
@@ -195,12 +188,12 @@ export const WHATS_NEW_ITEMS: WhatsNewEntry[] = [
   {
     id: 'wn-3',
     title: {
-      en: 'Lively 3D Orbs, Brahmand & Leaves',
-      hi: 'जीवंत 3D ऑर्ब्स, ब्रह्मांड और पत्तियां',
+      en: '3D AMOLED Scenes & Emoji Deck',
+      hi: '3D AMOLED दृश्य और इमोजी डेक',
     },
     detail: {
-      en: 'Switch AMOLED Dark and Crisp Light themes anytime using the 3D header orb.',
-      hi: 'हेडर में मौजूद 3D ऑर्ब बटन से AMOLED डार्क और क्रिसप लाइट थीम बदलें।',
+      en: 'Cycle 4 Pure AMOLED 3D scenes with the top-right orb and decorate faster using Faces, Symbols, Animals, and Flags tabs.',
+      hi: 'ऊपर दाएं 3D ऑर्ब से 4 AMOLED दृश्य बदलें और चेहरे, प्रतीक, जानवर व झंडे डेक से तुरंत सजाएं।',
     },
   },
 ];

@@ -4,6 +4,8 @@ import { generateStyledFonts, TOTAL_FONT_STYLE_COUNT } from '../utils/unicodeFon
 import { applyTrendingPhrase, TRENDING_PHRASE_PRESETS } from '../utils/trendingPhrases';
 import type { BadgeExportItem, FontCategory, Language, SavedFavoriteItem } from '../types';
 import { QuickEmojiBar } from './QuickEmojiBar';
+import { NeonBikeStuntsOverlay } from './NeonBikeStuntsOverlay';
+import { SteppedFeatureCards } from './SteppedFeatureCards';
 
 export const MIN_OUTPUT_FONT_SIZE = 13;
 export const MAX_OUTPUT_FONT_SIZE = 28;
@@ -38,6 +40,7 @@ interface FontsTabProps {
   onCopyText: (value: string, label: string) => void;
   onToggleFavorite: (item: Omit<SavedFavoriteItem, 'id' | 'createdAt'>) => void;
   onExportPng: (items: BadgeExportItem[]) => void;
+  onOpenNicknames: () => void;
   onFeedback: () => void;
 }
 
@@ -51,6 +54,7 @@ export const FontsTab: React.FC<FontsTabProps> = ({
   onCopyText,
   onToggleFavorite,
   onExportPng,
+  onOpenNicknames,
   onFeedback,
 }) => {
   const [category, setCategory] = useState<FontCategory>('all');
@@ -158,19 +162,24 @@ export const FontsTab: React.FC<FontsTabProps> = ({
 
   return (
     <div className="space-y-3">
-      {/* Input, Dynamic Output Font Size Slider & Category Filter Card */}
-      <section className="rr-glass-card rounded-2xl p-3 sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <label
-            htmlFor="font-input-box"
-            className="font-display text-sm font-bold text-slate-900 dark:text-white"
-          >
-            {lang === 'en' ? 'Type Your Text for Instant Unicode Fonts' : 'तुरंत स्टाइलिश फ़ॉन्ट के लिए टेक्स्ट लिखें'}
-          </label>
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-300 tabular-nums">
-            {TOTAL_FONT_STYLE_COUNT} {lang === 'en' ? 'Unicode Styles' : 'यूनिकोड स्टाइल्स'}
-          </span>
-        </div>
+      {/* Box B: Rounded Input Card with 4 Non-Overlapping Neon Stunt Bikes behind z-[2] controls */}
+      <section
+        data-testid="box-b-fonts-input"
+        className="rr-glass-card relative overflow-hidden rounded-2xl p-3 sm:p-4"
+      >
+        <NeonBikeStuntsOverlay cardId="box-b-fonts-input" />
+        <div className="relative z-[2]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="font-input-box"
+              className="font-display rr-theme-gradient-text text-sm font-extrabold"
+            >
+              {lang === 'en' ? 'Type Your Text for Instant Unicode Fonts' : 'तुरंत स्टाइलिश फ़ॉन्ट के लिए टेक्स्ट लिखें'}
+            </label>
+            <span className="text-xs font-medium text-slate-300 tabular-nums">
+              {TOTAL_FONT_STYLE_COUNT} {lang === 'en' ? 'Unicode Styles' : 'यूनिकोड स्टाइल्स'}
+            </span>
+          </div>
 
         {/* Quick-Access Trending Phrases Pill Bar */}
         <div
@@ -218,7 +227,9 @@ export const FontsTab: React.FC<FontsTabProps> = ({
             data-testid="font-text-input"
             type="text"
             value={text}
-            onChange={(e) => onChangeText(e.target.value)}
+            onChange={(e) => {
+              onChangeText(e.target.value);
+            }}
             placeholder={lang === 'en' ? 'Enter name, bio, or gamer text...' : 'अपना नाम, बायो या गेमर टेक्स्ट लिखें...'}
             className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white/80 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none dark:border-white/15 dark:bg-black/45 dark:text-white dark:placeholder:text-slate-500"
           />
@@ -239,7 +250,10 @@ export const FontsTab: React.FC<FontsTabProps> = ({
         <QuickEmojiBar lang={lang} onInsert={(sym) => onChangeText(text + sym)} />
 
         {/* Dynamic Output Font Size Slider */}
-        <div className="mt-3 rounded-xl border border-purple-400/25 bg-white/55 px-3 py-2.5 dark:bg-black/35">
+        <div
+          data-testid="font-size-slider-box"
+          className="mt-3 rounded-xl border border-purple-400/25 bg-white/55 px-3 py-2.5 dark:bg-black/35"
+        >
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="font-size-slider"
@@ -326,6 +340,7 @@ export const FontsTab: React.FC<FontsTabProps> = ({
               </button>
             );
           })}
+        </div>
         </div>
       </section>
 
@@ -466,6 +481,28 @@ export const FontsTab: React.FC<FontsTabProps> = ({
           </div>
         )}
       </section>
+
+      {/* Three Subtle Tilted Stepped-Gradient Feature Cards (1, 2, 3) */}
+      <SteppedFeatureCards
+        lang={lang}
+        onFocusFontInput={() => {
+          onFeedback();
+          const input = document.getElementById('font-input-box');
+          input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          input?.focus();
+        }}
+        onOpenNicknames={() => {
+          onFeedback();
+          onOpenNicknames();
+        }}
+        onQuickExportPng={() => {
+          onFeedback();
+          const top = filteredStyles[0] ?? styles[0];
+          if (top) {
+            onExportPng([{ id: top.id, label: top.name, output: top.output }]);
+          }
+        }}
+      />
 
       {/* Live Generated Unicode Styles List */}
       {filteredStyles.length === 0 ? (

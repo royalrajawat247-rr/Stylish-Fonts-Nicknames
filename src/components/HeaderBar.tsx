@@ -23,11 +23,12 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   const sceneTitle = meta.label[lang];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-purple-500/20 bg-white/75 backdrop-blur-md dark:bg-black/60">
+    <header className="sticky top-0 z-30 border-b border-purple-500/20 bg-black/70 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:px-5">
-        {/* Left: Merged Clickable Hub Button (Rotating 3D Metallic Gold & Neon-Purple RR Badge + Blinking Emerald Dot + Title & Subtitle) */}
+        {/* Left: Merged Clickable Hub Button (3D Rounded-Square RR Badge + Permanently Pulsing 8px #FF6B00 Dot + Title & Subtitle) */}
         <button
           type="button"
+          data-testid="header-hub-btn"
           onClick={onOpenHub}
           aria-label={
             lang === 'en' ? 'Open RR Tech Labs Hub' : 'RR Tech Labs हब खोलें'
@@ -48,13 +49,14 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               >
                 RR
               </span>
+              {/* Permanently pulsing 8px #FF6B00 dot */}
               <span
                 data-testid="rr-update-dot"
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-1 -top-1 flex h-2.5 w-2.5 items-center justify-center"
+                className="pointer-events-none absolute -right-1 -top-1 flex h-2 w-2 items-center justify-center"
               >
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-80" />
-                <span className="relative inline-flex h-2 w-2 rounded-full border border-white bg-emerald-500 shadow-sm dark:border-black" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF6B00] opacity-85" />
+                <span className="rr-pulse-dot relative inline-flex h-2 w-2 rounded-full border border-black bg-[#FF6B00] shadow-[0_0_6px_#FF6B00]" />
               </span>
             </div>
           </div>
@@ -62,25 +64,26 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           <div className="min-w-0">
             <h1
               style={{ letterSpacing: '-0.015em' }}
-              className="font-display whitespace-nowrap text-[13px] font-bold leading-tight text-slate-900 dark:text-white sm:text-sm"
+              className="font-display rr-theme-gradient-text whitespace-nowrap text-[13px] font-extrabold leading-tight sm:text-sm"
             >
               {lang === 'en' ? 'Stylish Fonts & Nicknames' : 'स्टाइलिश फ़ॉन्ट्स व निकनेम'}
             </h1>
-            <p className="whitespace-nowrap text-[11px] font-semibold leading-tight text-amber-600 dark:text-amber-400">
+            <p className="whitespace-nowrap text-[11px] font-semibold leading-tight text-amber-400">
               {lang === 'en' ? 'by RR Tech Labs' : 'RR Tech Labs द्वारा'}
             </p>
           </div>
         </button>
 
-        {/* Right: EN / हिंदी pill + Glossy Spherical Multi-Color 3D Orb (NO numbers inside) */}
+        {/* Right: EN / हिंदी pill + Compact Glossy Spherical Multi-Color 3D Orb (28px x 28px, zero numbers inside) */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
+            data-testid="header-lang-btn"
             onClick={onToggleLang}
             aria-label={
               lang === 'en' ? 'Switch language to Hindi' : 'भाषा अंग्रेजी में बदलें'
             }
-            className="inline-flex h-10 min-w-[68px] shrink-0 items-center justify-center rounded-full border border-slate-300 bg-slate-100 px-2.5 text-[11px] font-semibold text-slate-900 whitespace-nowrap transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:border-white/15 dark:bg-zinc-900/90 dark:text-slate-100 dark:hover:bg-zinc-800 sm:min-w-[78px] sm:px-3 sm:text-xs"
+            className="inline-flex h-9 min-w-[68px] shrink-0 items-center justify-center rounded-full border border-white/15 bg-zinc-900/90 px-2.5 text-[11px] font-semibold text-slate-100 whitespace-nowrap transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 sm:min-w-[76px] sm:px-3 sm:text-xs"
           >
             {lang === 'en' ? 'EN / हिंदी' : 'हिंदी / EN'}
           </button>
@@ -93,12 +96,12 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               lang === 'en' ? 'Cycle 3D Theme Scene' : '3D थीम दृश्य बदलें'
             }: ${sceneTitle}`}
             data-testid="theme-orb-btn"
-            className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-300/70 bg-slate-900 shadow-inner transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 dark:border-white/20"
+            className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-zinc-950 shadow-inner transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
           >
             <span
               aria-hidden="true"
               className="rr-orb-shimmer h-7 w-7 rounded-full shadow-md"
-              style={{ background: meta.orbGradient }}
+              style={{ width: 28, height: 28, background: meta.orbGradient }}
             />
             <span
               aria-hidden="true"

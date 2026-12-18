@@ -1232,8 +1232,8 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
             }}
             className="rr-ad-frame block overflow-hidden"
           />
-          <p className="mt-2 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            Sponsored · RR Tech Labs
+          <p className="mt-2 text-center text-[11px] font-medium text-slate-400">
+            Sponsored • RR Tech Labs
           </p>
         </div>
       </section>

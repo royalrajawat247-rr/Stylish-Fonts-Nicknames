@@ -5,8 +5,9 @@ export const THEME_SCENE_META: Record<
   ThemeSceneId,
   {
     label: { en: string; hi: string };
-    isLight: boolean;
+    isLight: false;
     orbGradient: string;
+    gradientColors: [string, string, string];
   }
 > = {
   'amoled-orbs-brahmand': {
@@ -16,6 +17,7 @@ export const THEME_SCENE_META: Record<
     },
     isLight: false,
     orbGradient: 'conic-gradient(from 35deg, #f97316, #9d4edd, #22d3ee, #fbbf24, #f97316)',
+    gradientColors: ['#fb923c', '#c084fc', '#22d3ee'],
   },
   'amoled-emerald-leaves': {
     label: {
@@ -24,6 +26,7 @@ export const THEME_SCENE_META: Record<
     },
     isLight: false,
     orbGradient: 'conic-gradient(from 60deg, #10b981, #fbbf24, #059669, #f59e0b, #10b981)',
+    gradientColors: ['#34d399', '#fbbf24', '#2dd4bf'],
   },
   'amoled-galaxy-prism': {
     label: {
@@ -32,14 +35,16 @@ export const THEME_SCENE_META: Record<
     },
     isLight: false,
     orbGradient: 'conic-gradient(from 90deg, #22d3ee, #9d4edd, #38bdf8, #f472b6, #22d3ee)',
+    gradientColors: ['#22d3ee', '#c084fc', '#f472b6'],
   },
-  'crisp-light-leaves': {
+  'amoled-crystal-aurora': {
     label: {
-      en: 'Crisp Light • Glass Orbs & 3D Leaves',
-      hi: 'क्रिसप लाइट • ग्लास ऑर्ब्स और 3D पत्तियां',
+      en: 'AMOLED Dark • 3D Aurora & Ice Orbs',
+      hi: 'AMOLED डार्क • 3D ऑरोरा और आइस ऑर्ब्स',
     },
-    isLight: true,
+    isLight: false,
     orbGradient: 'conic-gradient(from 120deg, #38bdf8, #10b981, #f59e0b, #9d4edd, #38bdf8)',
+    gradientColors: ['#38bdf8', '#a78bfa', '#34d399'],
   },
 };
 
@@ -517,7 +522,6 @@ export const Font3DCanvas: React.FC<Font3DCanvasProps> = ({ scene }) => {
 
     const drawFrame = (now: number, stepMotion: boolean) => {
       const currentScene = sceneRef.current;
-      const isLight = THEME_SCENE_META[currentScene].isLight;
 
       if (stepMotion) {
         time += 0.016;
@@ -527,35 +531,30 @@ export const Font3DCanvas: React.FC<Font3DCanvasProps> = ({ scene }) => {
       const cy = height * 0.46;
       const minDim = Math.min(width, height);
 
-      // Rich deep cosmic / leaf / cyber backdrops so 3D elements glow vividly through smoked glass
-      if (isLight) {
-        const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-        bgGrad.addColorStop(0, '#f8fafc');
-        bgGrad.addColorStop(0.5, '#eef2ff');
-        bgGrad.addColorStop(1, '#ecfeff');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, width, height);
-      } else {
-        ctx.fillStyle = currentScene === 'amoled-emerald-leaves' ? '#020705' : '#03020a';
-        ctx.fillRect(0, 0, width, height);
+      // Strict Pure AMOLED Black (#000000) base with glowing 3D accents behind smoked glass
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, width, height);
 
-        const nebula = ctx.createRadialGradient(cx, cy, minDim * 0.04, cx, cy, minDim * 0.78);
-        if (currentScene === 'amoled-orbs-brahmand') {
-          nebula.addColorStop(0, 'rgba(157, 78, 221, 0.34)');
-          nebula.addColorStop(0.45, 'rgba(249, 115, 22, 0.16)');
-          nebula.addColorStop(1, 'rgba(3, 2, 10, 0)');
-        } else if (currentScene === 'amoled-emerald-leaves') {
-          nebula.addColorStop(0, 'rgba(16, 185, 129, 0.24)');
-          nebula.addColorStop(0.55, 'rgba(245, 158, 11, 0.10)');
-          nebula.addColorStop(1, 'rgba(2, 7, 5, 0)');
-        } else {
-          nebula.addColorStop(0, 'rgba(34, 211, 238, 0.28)');
-          nebula.addColorStop(0.5, 'rgba(157, 78, 221, 0.24)');
-          nebula.addColorStop(1, 'rgba(3, 2, 10, 0)');
-        }
-        ctx.fillStyle = nebula;
-        ctx.fillRect(0, 0, width, height);
+      const nebula = ctx.createRadialGradient(cx, cy, minDim * 0.04, cx, cy, minDim * 0.78);
+      if (currentScene === 'amoled-orbs-brahmand') {
+        nebula.addColorStop(0, 'rgba(157, 78, 221, 0.34)');
+        nebula.addColorStop(0.45, 'rgba(249, 115, 22, 0.16)');
+        nebula.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      } else if (currentScene === 'amoled-emerald-leaves') {
+        nebula.addColorStop(0, 'rgba(16, 185, 129, 0.24)');
+        nebula.addColorStop(0.55, 'rgba(245, 158, 11, 0.10)');
+        nebula.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      } else if (currentScene === 'amoled-crystal-aurora') {
+        nebula.addColorStop(0, 'rgba(56, 189, 248, 0.26)');
+        nebula.addColorStop(0.5, 'rgba(16, 185, 129, 0.16)');
+        nebula.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      } else {
+        nebula.addColorStop(0, 'rgba(34, 211, 238, 0.28)');
+        nebula.addColorStop(0.5, 'rgba(157, 78, 221, 0.24)');
+        nebula.addColorStop(1, 'rgba(0, 0, 0, 0)');
       }
+      ctx.fillStyle = nebula;
+      ctx.fillRect(0, 0, width, height);
 
       if (currentScene === 'amoled-orbs-brahmand') {
         // Scene 1: Bright Tilted Spiral Galaxy Rings + Orbiting Planets + Depth-Sorted Stars
@@ -671,11 +670,11 @@ export const Font3DCanvas: React.FC<Font3DCanvasProps> = ({ scene }) => {
         }
         drawCyberCube(cx, cy, Math.min(138, minDim * 0.25), time);
       } else {
-        // Scene 4: Crisp Light • Glass Orbs & 3D Falling Leaves
+        // Scene 4: AMOLED Crystal Aurora • Floating Glass Orbs & 3D Falling Leaves
         for (const o of orbs) {
-          drawOrb(o, stepMotion, true, 0.56);
+          drawOrb(o, stepMotion, false, 0.62);
         }
-        drawLeaves(leaves.length, stepMotion, true, time);
+        drawLeaves(leaves.length, stepMotion, false, time);
       }
 
       lastDraw = now;

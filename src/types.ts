@@ -6,7 +6,7 @@ export type ThemeSceneId =
   | 'amoled-orbs-brahmand'
   | 'amoled-emerald-leaves'
   | 'amoled-galaxy-prism'
-  | 'crisp-light-leaves';
+  | 'amoled-crystal-aurora';
 
 export type FontCategory =
   | 'all'
