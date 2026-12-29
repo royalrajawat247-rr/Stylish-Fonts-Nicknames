@@ -2,11 +2,12 @@ import React from 'react';
 import { X, Sparkles, ArrowRight } from 'lucide-react';
 import {
   APP_SUITE_LIST,
-  URL_INSTAGRAM,
-  URL_TELEGRAM,
+  LIVE_APP_COUNT,
+  LIVE_APP_PILL_CLASS,
   WHATS_NEW_ITEMS,
 } from '../data/appSuite';
-import { AppSuiteIcon, GlossyInstagramIcon, GlossyTelegramIcon } from './BrandAndAppIcons';
+import { AppSuiteIcon } from './BrandAndAppIcons';
+import { OfficialSocialChannelsCard } from './OfficialSocialChannelsCard';
 import type { Language, MainTab } from '../types';
 
 interface RRHubSheetProps {
@@ -79,57 +80,7 @@ export const RRHubSheet: React.FC<RRHubSheetProps> = ({
           </div>
 
           {/* 2) Official Social Channels */}
-          <div data-testid="hub-section-socials">
-            <div className="text-xs font-bold text-white">
-              {lang === 'en' ? 'Official Social Channels' : 'आधिकारिक सोशल चैनल्स'}
-            </div>
-            <div
-              data-testid="hub-socials-list"
-              className="mt-2 flex flex-col gap-2"
-            >
-              <div className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-zinc-900/90 px-3 py-2.5">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <GlossyInstagramIcon size="sm" />
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-white">Instagram</div>
-                    <div className="truncate text-[11px] text-slate-400">
-                      @rrtechlabs_official
-                    </div>
-                  </div>
-                </div>
-                <a
-                  href={URL_INSTAGRAM}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-r from-pink-600 to-orange-500 px-3.5 text-xs font-bold text-white shadow-sm hover:brightness-105"
-                >
-                  {lang === 'en' ? 'Follow' : 'फ़ॉलो'}
-                </a>
-              </div>
-
-              <div className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-zinc-900/90 px-3 py-2.5">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <GlossyTelegramIcon size="sm" />
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-white">
-                      {lang === 'en' ? 'Telegram' : 'टेलीग्राम'}
-                    </div>
-                    <div className="truncate text-[11px] text-slate-400">
-                      {lang === 'en' ? 'RR Free Tech & AI Tools' : 'RR फ्री टेक और AI टूल्स'}
-                    </div>
-                  </div>
-                </div>
-                <a
-                  href={URL_TELEGRAM}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-sky-600 px-3.5 text-xs font-bold text-white shadow-sm hover:bg-sky-500"
-                >
-                  {lang === 'en' ? 'Join' : 'जॉइन'}
-                </a>
-              </div>
-            </div>
-          </div>
+          <OfficialSocialChannelsCard lang={lang} variant="hub" />
 
           {/* 3) RR Tech Labs App Suite */}
           <div data-testid="hub-section-app-suite">
@@ -139,7 +90,7 @@ export const RRHubSheet: React.FC<RRHubSheetProps> = ({
                   {lang === 'en' ? 'RR Tech Labs App Suite' : 'RR Tech Labs ऐप सूट'}
                 </span>
                 <span className="tabular-nums rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                  6 / 6 Live
+                  {LIVE_APP_COUNT} / {LIVE_APP_COUNT} Live
                 </span>
               </div>
               <button
@@ -181,8 +132,11 @@ export const RRHubSheet: React.FC<RRHubSheetProps> = ({
                         href={app.url}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                        }}
                         aria-label={`${lang === 'en' ? 'Open' : 'खोलें'} ${app.name}`}
-                        className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/25"
+                        className={LIVE_APP_PILL_CLASS}
                       >
                         {app.statusLabel[lang]}
                       </a>

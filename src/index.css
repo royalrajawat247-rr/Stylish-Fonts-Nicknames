@@ -9,6 +9,7 @@
     --rr-grad-from: #fb923c;
     --rr-grad-via: #c084fc;
     --rr-grad-to: #22d3ee;
+    --rr-glow-intensity: 1;
   }
 
   html, body {
@@ -34,9 +35,18 @@
   color: transparent;
 }
 
+.rr-social-gradient-text {
+  background-image: linear-gradient(90deg, #38bdf8 0%, #c084fc 38%, #fb923c 72%, #34d399 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 /* Pure AMOLED Smoked Glass Cards letting live 3D motion shine behind every tab */
 .rr-glass-card,
 .dark .rr-glass-card {
+  position: relative;
+  isolation: isolate;
   background: rgba(10, 10, 15, 0.56);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -46,11 +56,244 @@
 
 .rr-glass-tile,
 .dark .rr-glass-tile {
+  position: relative;
+  isolation: isolate;
   background: rgba(10, 10, 15, 0.56);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(157, 78, 221, 0.28);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.rr-glass-card::before,
+.rr-glass-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  background:
+    radial-gradient(
+      290px circle at var(--rr-mx, 50%) var(--rr-my, 50%),
+      rgba(56, 189, 248, calc(0.18 * var(--rr-glow-intensity, 1))) 0%,
+      rgba(192, 132, 252, calc(0.13 * var(--rr-glow-intensity, 1))) 34%,
+      rgba(251, 146, 60, calc(0.08 * var(--rr-glow-intensity, 1))) 58%,
+      rgba(52, 211, 153, 0) 78%
+    );
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity;
+}
+
+.rr-glass-card::after,
+.rr-glass-tile::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  background: radial-gradient(
+    230px circle at var(--rr-mx, 50%) var(--rr-my, 50%),
+    rgba(56, 189, 248, calc(0.68 * var(--rr-glow-intensity, 1))) 0%,
+    rgba(192, 132, 252, calc(0.48 * var(--rr-glow-intensity, 1))) 36%,
+    rgba(251, 146, 60, calc(0.28 * var(--rr-glow-intensity, 1))) 62%,
+    rgba(52, 211, 153, 0) 80%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity;
+}
+
+.rr-glass-card:hover::before,
+.rr-glass-card:hover::after,
+.rr-glass-tile:hover::before,
+.rr-glass-tile:hover::after {
+  opacity: 1;
+}
+
+.rr-glass-card:hover,
+.rr-glass-tile:hover {
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.65),
+    0 0 calc(20px * var(--rr-glow-intensity, 1)) rgba(56, 189, 248, calc(0.14 * var(--rr-glow-intensity, 1))),
+    0 0 calc(28px * var(--rr-glow-intensity, 1)) rgba(192, 132, 252, calc(0.1 * var(--rr-glow-intensity, 1)));
+}
+
+/* Unified Multi-Color Smoked-Glass Buttons, Chips & Action Tiles */
+.rr-glass-btn,
+main button:not(.rr-no-glass):not([role="switch"]):not([aria-label*="Close"]):not([data-testid="clear-search-btn"]):not(.rr-stepped-gradient-card),
+header button[aria-label*="Switch language"],
+[data-testid="whatsapp-share-btn"],
+[data-testid="pwa-install-btn"] {
+  background-color: #0e111a;
+  background-image:
+    linear-gradient(#0e111a, #0e111a),
+    linear-gradient(135deg, rgba(56, 189, 248, 0.68), rgba(192, 132, 252, 0.6), rgba(251, 146, 60, 0.56), rgba(52, 211, 153, 0.6));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  border: 1px solid transparent;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f8fafc;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease, filter 180ms ease;
+}
+
+main button[aria-pressed="true"]:not([role="switch"]):not(.rr-no-glass),
+main button[aria-selected="true"]:not(.rr-no-glass) {
+  background-image:
+    linear-gradient(135deg, #162436 0%, #241736 52%, #2b1a16 100%),
+    linear-gradient(135deg, #38bdf8, #c084fc, #fb923c, #34d399) !important;
+  box-shadow: 0 0 14px rgba(192, 132, 252, 0.28), 0 4px 14px rgba(0, 0, 0, 0.58);
+}
+
+[data-testid="whatsapp-share-btn"] {
+  background-color: #0e111a;
+  background-image:
+    linear-gradient(135deg, #0d1f1d 0%, #101423 55%, #161024 100%),
+    linear-gradient(135deg, #38bdf8, #c084fc, #fb923c, #34d399) !important;
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  border: 1px solid transparent;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 14px rgba(52, 211, 153, 0.14);
+}
+
+[data-testid="pwa-install-btn"] {
+  background-color: #0e111a;
+  background-image:
+    linear-gradient(135deg, #22160f 0%, #141222 55%, #11192a 100%),
+    linear-gradient(135deg, #38bdf8, #c084fc, #fb923c, #34d399) !important;
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  border: 1px solid transparent;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 14px rgba(251, 146, 60, 0.14);
+}
+
+.rr-copy-btn[data-copied="true"] {
+  background-image:
+    linear-gradient(135deg, #0c2a24 0%, #0f232e 100%),
+    linear-gradient(135deg, #34d399, #38bdf8, #c084fc, #34d399) !important;
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.3), 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+
+/* Preserve full crispness on Settings toggle tracks */
+main button[role="switch"] {
+  background-image: none;
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 10px rgba(56, 189, 248, 0.16);
+}
+
+main button:not(.rr-no-glass):not(.rr-stepped-gradient-card):hover,
+header button[aria-label*="Switch language"]:hover,
+[data-testid="whatsapp-share-btn"]:hover,
+[data-testid="pwa-install-btn"]:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.22), 0 6px 18px rgba(0, 0, 0, 0.52);
+}
+
+button:not(:disabled):active,
+[data-testid="whatsapp-share-btn"]:active,
+[data-testid="pwa-install-btn"]:active,
+.rr-dock-tab:active {
+  transform: scale(0.96);
+}
+
+/* Keep Copy buttons with subtle luminous multi-color smoked glass */
+.rr-copy-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Floating Pure AMOLED Black Smoked-Glass Pill Dock */
+.rr-dock-wrap {
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+.rr-dock-shell {
+  background-color: #080a10;
+  background-image:
+    linear-gradient(#080a10, #080a10),
+    linear-gradient(90deg, #38bdf8 0%, #c084fc 34%, #fb923c 68%, #34d399 100%);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  border: 1px solid transparent;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.85),
+    0 0 22px rgba(56, 189, 248, 0.14),
+    0 0 28px rgba(192, 132, 252, 0.12);
+}
+
+.rr-dock-tab {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rr-dock-tab:not(.rr-dock-tab-active) {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.rr-dock-tab-active {
+  background-image:
+    radial-gradient(circle at 50% 24%, #1a2f44 0%, #1e1632 58%, #0c0f19 100%),
+    linear-gradient(135deg, rgba(56, 189, 248, 0.78), rgba(192, 132, 252, 0.68), rgba(251, 146, 60, 0.6), rgba(52, 211, 153, 0.68));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  border: 1px solid transparent;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    0 0 16px rgba(192, 132, 252, 0.26);
+}
+
+/* Concentric Liquid Water-Ripple Tap Effect (GPU-composited transform + opacity only) */
+@keyframes rrLiquidWaterRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.08);
+    opacity: 0.92;
+  }
+  58% {
+    opacity: 0.48;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.05);
+    opacity: 0;
+  }
+}
+
+.rr-liquid-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 20;
+  background:
+    radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(56, 189, 248, 0.26) 24%,
+      rgba(192, 132, 252, 0.22) 44%,
+      rgba(251, 146, 60, 0.16) 62%,
+      rgba(52, 211, 153, 0.18) 76%,
+      rgba(52, 211, 153, 0) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1.5px rgba(224, 242, 254, 0.55),
+    inset 0 0 14px rgba(192, 132, 252, 0.32);
+  transform: translate(-50%, -50%) scale(0.08);
+  animation: rrLiquidWaterRipple 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
 }
 
 .rr-result-card {
@@ -94,15 +337,115 @@
   animation: rrCardNeonFlash 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes rrCopyRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.68;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes rrCopyBtnPop {
+  0% {
+    transform: scale(1);
+  }
+  32% {
+    transform: scale(0.9);
+  }
+  68% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes rrCopyCheckPop {
+  0% {
+    transform: scale(0.76);
+    opacity: 0.7;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.rr-copy-btn {
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+  will-change: transform;
+}
+
+.rr-copy-btn:active {
+  transform: scale(0.92);
+}
+
+.rr-copy-btn-pop {
+  animation: rrCopyBtnPop 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rr-copy-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.35) 55%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  animation: rrCopyRipple 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.rr-copy-check-pop {
+  animation: rrCopyCheckPop 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rr-result-card,
   .rr-result-card:hover,
-  .rr-result-card:active {
+  .rr-result-card:active,
+  .rr-copy-btn,
+  .rr-copy-btn:active {
     transition: none;
     transform: none;
   }
-  .rr-result-card-copied {
+  .rr-result-card-copied,
+  .rr-copy-btn-pop,
+  .rr-copy-ripple,
+  .rr-copy-check-pop {
     animation: none;
+  }
+  .rr-copy-ripple {
+    display: none;
+  }
+  .rr-glass-card::before,
+  .rr-glass-card::after,
+  .rr-glass-tile::before,
+  .rr-glass-tile::after {
+    transition: none;
+  }
+  .rr-liquid-ripple {
+    animation: none !important;
+    display: none !important;
+  }
+  button:not(:disabled):active,
+  [data-testid="whatsapp-share-btn"]:active,
+  [data-testid="pwa-install-btn"]:active,
+  .rr-dock-tab:active {
+    transform: none !important;
   }
 }
 
@@ -326,3 +669,42 @@
     transition: none;
   }
 }
+
+/* Smooth staggered fade-in & slide-up transition for font result cards */
+@keyframes rrFontCardReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.rr-font-card-enter {
+  animation: rrFontCardReveal 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.rr-stagger-0 { animation-delay: 0ms; }
+.rr-stagger-1 { animation-delay: 26ms; }
+.rr-stagger-2 { animation-delay: 52ms; }
+.rr-stagger-3 { animation-delay: 78ms; }
+.rr-stagger-4 { animation-delay: 104ms; }
+.rr-stagger-5 { animation-delay: 130ms; }
+.rr-stagger-6 { animation-delay: 156ms; }
+.rr-stagger-7 { animation-delay: 182ms; }
+.rr-stagger-8 { animation-delay: 208ms; }
+.rr-stagger-9 { animation-delay: 234ms; }
+.rr-stagger-10 { animation-delay: 260ms; }
+.rr-stagger-11 { animation-delay: 286ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-font-card-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+

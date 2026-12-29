@@ -8,9 +8,9 @@ import {
 } from './emojiDeck';
 
 describe('emojiDeck', () => {
-  it('provides all 4 required categorized tabs: Faces, Symbols, Animals, Flags', () => {
+  it('provides all 5 required categorized tabs: Faces, Symbols, Animals, Flags, Kaomoji', () => {
     const ids = EMOJI_CATEGORIES.map((c) => c.id);
-    assert.deepEqual(ids, ['faces', 'symbols', 'animals', 'flags']);
+    assert.deepEqual(ids, ['faces', 'symbols', 'animals', 'flags', 'kaomoji']);
   });
 
   it('includes bilingual EN and Hindi labels and non-empty item lists for every category', () => {
@@ -39,6 +39,10 @@ describe('emojiDeck', () => {
     const flags = getEmojisByCategory('flags');
     assert.ok(flags.includes('🇮🇳'));
     assert.ok(flags.includes('🇺🇸'));
+
+    const kaomoji = getEmojisByCategory('kaomoji');
+    assert.ok(kaomoji.includes('¯\\_(ツ)_/¯'));
+    assert.ok(kaomoji.includes('ʕ•ᴥ•ʔ'));
   });
 
   it('validates category strings properly', () => {
@@ -46,6 +50,7 @@ describe('emojiDeck', () => {
     assert.equal(isValidEmojiCategory('symbols'), true);
     assert.equal(isValidEmojiCategory('animals'), true);
     assert.equal(isValidEmojiCategory('flags'), true);
+    assert.equal(isValidEmojiCategory('kaomoji'), true);
     assert.equal(isValidEmojiCategory('unknown'), false);
   });
 });

@@ -71,7 +71,11 @@ export const QuickEmojiBar: React.FC<QuickEmojiBarProps> = ({
             type="button"
             data-testid={`emoji-item-${idx}`}
             onClick={() => onInsert(sym)}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white/80 text-xs hover:border-orange-500 hover:bg-orange-500/10 active:scale-95 dark:border-white/10 dark:bg-zinc-900 dark:text-white transition-transform"
+            className={`flex h-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white/80 hover:border-orange-500 hover:bg-orange-500/10 active:scale-95 dark:border-white/10 dark:bg-zinc-900 dark:text-white transition-transform ${
+              activeCategory === 'kaomoji'
+                ? 'w-auto min-w-[28px] px-2 text-[11px] font-medium whitespace-nowrap'
+                : 'w-7 text-xs'
+            }`}
             title={lang === 'en' ? `Insert ${sym}` : `जोड़ें ${sym}`}
             aria-label={lang === 'en' ? `Insert symbol ${sym}` : `प्रतीक जोड़ें ${sym}`}
           >

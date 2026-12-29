@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Type, Sparkles, Bookmark, Settings } from 'lucide-react';
 import { Font3DCanvas, THEME_SCENE_META } from './components/Font3DCanvas';
 import { HeaderBar } from './components/HeaderBar';
 import { FontsTab } from './components/FontsTab';
@@ -9,7 +8,15 @@ import { SuiteTab } from './components/SuiteTab';
 import { RRHubSheet } from './components/RRHubSheet';
 import { PngBadgeModal } from './components/PngBadgeModal';
 import { ScrollCubeWave } from './components/ScrollCubeWave';
+import { NavDockIcon } from './components/NavDockIcons';
 import { useOnlineStatus } from './hooks/usePWAInstall';
+import {
+  clampGlowIntensity,
+  GLOW_STORAGE_KEY,
+  glowIntensityToMultiplier,
+  readStoredGlowIntensity,
+} from './utils/glowSettings';
+import { computeRippleGeometry } from './utils/liquidRipple';
 import type { BadgeExportItem, Language, MainTab, SavedFavoriteItem, ThemeSceneId } from './types';
 
 const THEME_SCENES_ORDER: ThemeSceneId[] = [
@@ -73,6 +80,8 @@ export default function App() {
     return saved === null ? true : saved === 'true';
   });
 
+  const [glowIntensity, setGlowIntensity] = useState<number>(readStoredGlowIntensity);
+
   const [hasUnreadBadge, setHasUnreadBadge] = useState<boolean>(
     () => localStorage.getItem(LS_KEYS.hubSeen) !== 'true'
   );
@@ -135,6 +144,99 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(LS_KEYS.fontSize, String(outputFontSize));
   }, [outputFontSize]);
+
+  useEffect(() => {
+    const clamped = clampGlowIntensity(glowIntensity);
+    document.documentElement.style.setProperty(
+      '--rr-glow-intensity',
+      String(glowIntensityToMultiplier(clamped))
+    );
+    try {
+      localStorage.setItem(GLOW_STORAGE_KEY, String(clamped));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [glowIntensity]);
+
+  // Delegated GPU-light mouse-tracking neon radial glow for all smoked glass cards
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let rafId = 0;
+    let lastEvent: PointerEvent | null = null;
+
+    const flush = () => {
+      rafId = 0;
+      const ev = lastEvent;
+      if (!ev || !(ev.target instanceof Element)) return;
+      const card = ev.target.closest<HTMLElement>('.rr-glass-card, .rr-glass-tile');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const x = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, ev.clientY - rect.top));
+      card.style.setProperty('--rr-mx', `${x.toFixed(1)}px`);
+      card.style.setProperty('--rr-my', `${y.toFixed(1)}px`);
+    };
+
+    const onPointerMove = (ev: PointerEvent) => {
+      if (ev.pointerType === 'touch') return;
+      lastEvent = ev;
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(flush);
+      }
+    };
+
+    document.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => {
+      document.removeEventListener('pointermove', onPointerMove);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // Single lightweight delegated liquid water-ripple tap listener across buttons, chips & dock tabs
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reducedMq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+
+    const onPointerDown = (ev: PointerEvent) => {
+      if (reducedMq?.matches) return;
+      if (!(ev.target instanceof Element)) return;
+      const target = ev.target.closest<HTMLElement>(
+        'button, a[data-testid="whatsapp-share-btn"], [data-rr-ripple="true"], .rr-dock-tab, [data-testid^="settings-social-"], [data-testid^="hub-social-"]'
+      );
+      if (!target) return;
+      if (target instanceof HTMLButtonElement && target.disabled) return;
+      if (target.getAttribute('role') === 'switch') return;
+
+      const computedPos = window.getComputedStyle(target).position;
+      if (computedPos === 'static') {
+        target.style.position = 'relative';
+      }
+      target.style.overflow = 'hidden';
+
+      const rect = target.getBoundingClientRect();
+      const geom = computeRippleGeometry(rect, ev.clientX, ev.clientY);
+
+      const wave = document.createElement('span');
+      wave.className = 'rr-liquid-ripple';
+      wave.setAttribute('aria-hidden', 'true');
+      wave.style.left = `${geom.x}px`;
+      wave.style.top = `${geom.y}px`;
+      wave.style.width = `${geom.size}px`;
+      wave.style.height = `${geom.size}px`;
+      target.appendChild(wave);
+
+      const cleanup = () => {
+        wave.remove();
+      };
+      wave.addEventListener('animationend', cleanup, { once: true });
+      window.setTimeout(cleanup, 580);
+    };
+
+    document.addEventListener('pointerdown', onPointerDown, { passive: true });
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, []);
 
   const handleToggleLang = () => {
     triggerFeedback();
@@ -202,26 +304,22 @@ export default function App() {
   const navItems: Array<{
     id: MainTab;
     label: { en: string; hi: string };
-    icon: React.ComponentType<{ className?: string; width?: number; height?: number }>;
     badgeCount?: number;
   }> = [
-    { id: 'fonts', label: { en: 'Fonts', hi: 'फ़ॉन्ट्स' }, icon: Type },
-    { id: 'nicknames', label: { en: 'Nicknames', hi: 'निकनेम' }, icon: Sparkles },
+    { id: 'fonts', label: { en: 'Fonts', hi: 'फ़ॉन्ट्स' } },
+    { id: 'nicknames', label: { en: 'Nicknames', hi: 'निकनेम' } },
     {
       id: 'tools',
       label: { en: 'Tools', hi: 'सेव्ड व टूल्स' },
-      icon: Bookmark,
       badgeCount: favorites.length > 0 ? favorites.length : undefined,
     },
-    { id: 'suite', label: { en: 'Settings', hi: 'सेटिंग्स' }, icon: Settings },
+    { id: 'suite', label: { en: 'Settings', hi: 'सेटिंग्स' } },
   ];
 
   return (
     <div
-      className={`relative min-h-screen overflow-x-hidden ${
-        mainTab === 'tools' ? '' : 'pb-24'
-      }`}
-      style={mainTab === 'tools' ? { paddingBottom: '64px' } : undefined}
+      className="relative min-h-screen overflow-x-hidden"
+      style={{ paddingBottom: 'calc(108px + env(safe-area-inset-bottom, 0px))' }}
     >
       {/* Lively 60fps Low-Battery 3D Canvas Background */}
       <Font3DCanvas key={scene} scene={scene} />
@@ -285,6 +383,16 @@ export default function App() {
           {mainTab === 'suite' && (
             <SuiteTab
               lang={lang}
+              favoritesCount={favorites.length}
+              onClearFavorites={() => {
+                triggerFeedback();
+                setFavorites([]);
+                showToast(
+                  lang === 'en'
+                    ? 'Saved favorites cleared from this device'
+                    : 'सेव्ड पसंदीदा इस डिवाइस से साफ हो गए'
+                );
+              }}
               onToggleLang={handleToggleLang}
               hapticEnabled={hapticEnabled}
               onToggleHaptic={() => {
@@ -307,6 +415,8 @@ export default function App() {
                     : 'हैप्टिक फीडबैक बंद'
                 );
               }}
+              glowIntensity={glowIntensity}
+              onChangeGlowIntensity={(nextVal) => setGlowIntensity(clampGlowIntensity(nextVal))}
               onNotify={showToast}
               onFeedback={triggerFeedback}
             />
@@ -332,14 +442,14 @@ export default function App() {
         </div>
       )}
 
-      {/* Fixed Bottom Navigation (4 Tabs: Fonts, Nicknames, Tools, Settings) */}
-      <nav
-        aria-label={lang === 'en' ? 'Primary navigation' : 'मुख्य नेविगेशन'}
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-black/85 backdrop-blur-md"
-      >
-        <div className="mx-auto grid h-16 max-w-5xl grid-cols-4 items-center px-1">
+      {/* Floating Pure AMOLED Black Smoked-Glass Pill Dock with 3D Icons */}
+      <div className="rr-dock-wrap pointer-events-none fixed left-0 right-0 z-40 px-3">
+        <nav
+          aria-label={lang === 'en' ? 'Primary navigation' : 'मुख्य नेविगेशन'}
+          data-testid="floating-dock-nav"
+          className="rr-dock-shell pointer-events-auto mx-auto grid max-w-[420px] grid-cols-4 items-center gap-1 rounded-[24px] p-1.5 sm:max-w-[460px]"
+        >
           {navItems.map((item) => {
-            const Icon = item.icon;
             const active = mainTab === item.id;
             return (
               <button
@@ -351,31 +461,35 @@ export default function App() {
                   handleNavigateTab(item.id);
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex h-full flex-col items-center justify-center gap-1 px-1 transition-colors ${
+                className={`rr-dock-tab rr-no-glass flex h-[56px] flex-col items-center justify-center gap-1 rounded-[18px] px-1 ${
                   active
-                    ? 'text-amber-400'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'rr-dock-tab-active'
+                    : 'border border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
                 }`}
               >
-                <div className="relative">
-                  <Icon width={16} height={16} className="h-4 w-4 shrink-0" />
+                <div className="relative flex items-center justify-center">
+                  <NavDockIcon kind={item.id} active={active} />
                   {item.badgeCount !== undefined && (
                     <span
                       data-testid="tools-saved-count"
-                      className="tabular-nums absolute -right-3 -top-1 text-[10px] font-extrabold text-orange-600 dark:text-amber-400"
+                      className="tabular-nums absolute -right-2.5 -top-1.5 inline-flex h-[16px] min-w-[16px] items-center justify-center rounded-full border border-emerald-400/60 bg-black/90 px-1 text-[9.5px] font-extrabold text-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.45)]"
                     >
                       {item.badgeCount}
                     </span>
                   )}
                 </div>
-                <span className="truncate text-[11px] font-bold leading-none whitespace-nowrap">
+                <span
+                  className={`truncate text-[10.5px] font-extrabold leading-none whitespace-nowrap ${
+                    active ? 'rr-social-gradient-text' : ''
+                  }`}
+                >
                   {item.label[lang]}
                 </span>
               </button>
             );
           })}
-        </div>
-      </nav>
+        </nav>
+      </div>
 
       {/* RR Tech Labs Hub Sheet */}
       <RRHubSheet

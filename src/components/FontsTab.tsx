@@ -1,11 +1,12 @@
-import React, { useMemo, useState } from 'react';
-import { Bookmark, Check, Copy, Eraser, ImageDown, Layers, RotateCcw, Search, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Bookmark, Check, Eraser, ImageDown, Layers, RotateCcw, Search, X } from 'lucide-react';
 import { generateStyledFonts, TOTAL_FONT_STYLE_COUNT } from '../utils/unicodeFonts';
 import { applyTrendingPhrase, TRENDING_PHRASE_PRESETS } from '../utils/trendingPhrases';
 import type { BadgeExportItem, FontCategory, Language, SavedFavoriteItem } from '../types';
 import { QuickEmojiBar } from './QuickEmojiBar';
-import { NeonBikeStuntsOverlay } from './NeonBikeStuntsOverlay';
+import { SportMotorcycleOverlay } from './SportMotorcycleOverlay';
 import { SteppedFeatureCards } from './SteppedFeatureCards';
+import { CopyActionButton } from './CopyActionButton';
 
 export const MIN_OUTPUT_FONT_SIZE = 13;
 export const MAX_OUTPUT_FONT_SIZE = 28;
@@ -62,6 +63,15 @@ export const FontsTab: React.FC<FontsTabProps> = ({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [selectMode, setSelectMode] = useState<boolean>(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const prevTextRef = useRef(text);
+  const [revealWave, setRevealWave] = useState<number>(0);
+
+  useEffect(() => {
+    if (prevTextRef.current !== text) {
+      prevTextRef.current = text;
+      setRevealWave((w) => w + 1);
+    }
+  }, [text]);
 
   const styles = useMemo(() => generateStyledFonts(text, category), [text, category]);
 
@@ -162,13 +172,13 @@ export const FontsTab: React.FC<FontsTabProps> = ({
 
   return (
     <div className="space-y-3">
-      {/* Box B: Rounded Input Card with 4 Non-Overlapping Neon Stunt Bikes behind z-[2] controls */}
+      {/* Box B: Rounded Input Card with 3D Glowing Sport Motorcycle behind z-[1] controls */}
       <section
         data-testid="box-b-fonts-input"
         className="rr-glass-card relative overflow-hidden rounded-2xl p-3 sm:p-4"
       >
-        <NeonBikeStuntsOverlay cardId="box-b-fonts-input" />
-        <div className="relative z-[2]">
+        <SportMotorcycleOverlay />
+        <div className="relative z-[1]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor="font-input-box"
@@ -252,7 +262,7 @@ export const FontsTab: React.FC<FontsTabProps> = ({
         {/* Dynamic Output Font Size Slider */}
         <div
           data-testid="font-size-slider-box"
-          className="mt-3 rounded-xl border border-purple-400/25 bg-white/55 px-3 py-2.5 dark:bg-black/35"
+          className="mt-3 rounded-xl border border-purple-400/25 bg-white/55 px-3 py-2.5 dark:bg-black/22"
         >
           <div className="flex items-center justify-between gap-2">
             <label
@@ -537,15 +547,16 @@ export const FontsTab: React.FC<FontsTabProps> = ({
           data-testid="font-styles-grid"
           className="grid grid-cols-1 gap-2.5 md:grid-cols-2"
         >
-          {filteredStyles.map((style) => {
+          {filteredStyles.map((style, idx) => {
             const isSaved = savedSet.has(style.output);
             const justCopied = copiedId === style.id;
             const isSelected = selectedIds.includes(style.id);
+            const staggerClass = `rr-stagger-${Math.min(idx, 11)}`;
             return (
               <div
-                key={style.id}
+                key={revealWave > 0 ? `${style.id}-${revealWave}` : style.id}
                 data-testid={`font-card-${style.id}`}
-                className={`rr-result-card rr-glass-tile flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-3 ${
+                className={`rr-result-card rr-glass-tile rr-font-card-enter ${staggerClass} flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-3 ${
                   justCopied ? 'rr-result-card-copied' : ''
                 } ${
                   selectMode && isSelected
@@ -623,24 +634,13 @@ export const FontsTab: React.FC<FontsTabProps> = ({
                     <Bookmark width={16} height={16} className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(style.id, style.name, style.output)}
-                    aria-label={`${lang === 'en' ? 'Copy' : 'कॉपी'} ${style.name}`}
-                    className="inline-flex h-10 min-w-[70px] items-center justify-center gap-1 rounded-lg bg-orange-600 px-2.5 text-xs font-bold text-white shadow-sm hover:bg-orange-500 active:scale-[0.98]"
-                  >
-                    {justCopied ? (
-                      <>
-                        <Check width={14} height={14} className="h-3.5 w-3.5" />
-                        <span>{lang === 'en' ? 'Copied' : 'कॉपी'}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy width={14} height={14} className="h-3.5 w-3.5" />
-                        <span>{lang === 'en' ? 'Copy' : 'कॉपी'}</span>
-                      </>
-                    )}
-                  </button>
+                  <CopyActionButton
+                    lang={lang}
+                    copied={justCopied}
+                    testId={`copy-font-${style.id}`}
+                    ariaLabel={`${lang === 'en' ? 'Copy' : 'कॉपी'} ${style.name}`}
+                    onCopy={() => handleCopy(style.id, style.name, style.output)}
+                  />
                 </div>
               </div>
             );

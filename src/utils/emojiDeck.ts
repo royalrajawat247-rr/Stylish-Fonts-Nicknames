@@ -1,6 +1,6 @@
 import type { BilingualText } from '../types';
 
-export type EmojiCategory = 'faces' | 'symbols' | 'animals' | 'flags';
+export type EmojiCategory = 'faces' | 'symbols' | 'animals' | 'flags' | 'kaomoji';
 
 export interface EmojiDeckCategory {
   id: EmojiCategory;
@@ -139,6 +139,35 @@ export const EMOJI_CATEGORIES: readonly EmojiDeckCategory[] = [
       '🏳️‍🌈',
       '🏆',
       '🎖️',
+    ],
+  },
+  {
+    id: 'kaomoji',
+    label: { en: 'Kaomoji', hi: 'काओमोजी' },
+    icon: 'ᵔᴥᵔ',
+    items: [
+      '(づ｡◕‿‿◕｡)づ',
+      '¯\\_(ツ)_/¯',
+      '(╯°□°）╯︵ ┻━┻',
+      '┬─┬ノ( º _ ºノ)',
+      'ʕ•ᴥ•ʔ',
+      '(ノಠ益ಠ)ノ',
+      '(っ◔◡◔)っ',
+      '(つ≧▽≦)つ',
+      '٩(◕‿◕｡)۶',
+      '(¬‿¬)',
+      '(⌐■_■)',
+      '(｡♥‿♥｡)',
+      '(ಥ_ಥ)',
+      'ヾ(≧▽≦*)o',
+      '(*^▽^*)',
+      '(ง •̀_•́)ง',
+      '(づ￣ ³￣)づ',
+      '(=^･ω･^=)',
+      '(o^▽^o)',
+      '＼(＾▽＾)／',
+      '(´･_･`)',
+      '(☞ﾟ∀ﾟ)☞',
     ],
   },
 ];

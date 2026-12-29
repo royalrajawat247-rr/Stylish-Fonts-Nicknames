@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Bookmark, Check, Copy, ImageDown } from 'lucide-react';
+import { Bookmark, ImageDown } from 'lucide-react';
 import { CURATED_CLAN_TAGS, generateNicknames } from '../utils/nicknameGenerator';
 import type { BadgeExportItem, Language, NicknameCategory, SavedFavoriteItem } from '../types';
 import { QuickEmojiBar } from './QuickEmojiBar';
+import { CopyActionButton } from './CopyActionButton';
 
 interface NicknamesTabProps {
   lang: Language;
@@ -237,24 +238,13 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
                   <span>{isSaved ? (lang === 'en' ? 'Saved' : 'सेव्ड') : lang === 'en' ? 'Save' : 'सेव'}</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => handleCopy(item.id, item.templateName, item.output)}
-                  aria-label={`${lang === 'en' ? 'Copy' : 'कॉपी'} ${item.templateName}`}
-                  className="inline-flex h-10 min-w-[70px] items-center justify-center gap-1 rounded-lg bg-orange-600 px-2.5 text-xs font-bold text-white shadow-sm hover:bg-orange-500"
-                >
-                  {justCopied ? (
-                    <>
-                      <Check width={14} height={14} className="h-3.5 w-3.5" />
-                      <span>{lang === 'en' ? 'Copied' : 'कॉपी'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy width={14} height={14} className="h-3.5 w-3.5" />
-                      <span>{lang === 'en' ? 'Copy' : 'कॉपी'}</span>
-                    </>
-                  )}
-                </button>
+                <CopyActionButton
+                  lang={lang}
+                  copied={justCopied}
+                  testId={`copy-nick-${item.id}`}
+                  ariaLabel={`${lang === 'en' ? 'Copy' : 'कॉपी'} ${item.templateName}`}
+                  onCopy={() => handleCopy(item.id, item.templateName, item.output)}
+                />
               </div>
             </div>
           );

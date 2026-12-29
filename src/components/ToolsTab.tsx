@@ -27,8 +27,9 @@ import {
   repeatStyledText,
   type RepeatSeparator,
 } from '../utils/offlineTools';
+import { INSTA_DEFAULT_PROFILE } from '../utils/instaProfilePreview';
 import type { BadgeExportItem, Language, SavedFavoriteItem } from '../types';
-import { Glossy3DRREmblem } from './Glossy3DRREmblem';
+import { MAIN_SITE_URL, RRProfileCard } from './RRProfileCard';
 
 interface ToolsTabProps {
   lang: Language;
@@ -60,6 +61,7 @@ const BLANK_AD_SRCDOC = `<!doctype html>
 </html>`;
 
 const INSTA_BIO_PRESETS = [
+  { label: { en: '❖ RR Tech Labs Official', hi: '❖ RR Tech Labs ऑफिशियल' }, bio: INSTA_DEFAULT_PROFILE.bioLines },
   { label: { en: '✨ Digital Creator & Gamer', hi: '✨ डिजिटल क्रिएटर और गेमर' }, bio: '✨ 𝒟𝒾𝑔𝒾𝓉𝒶𝓁 𝒞𝓇ℯ𝒶𝓉ℴ𝓇\n🎮 𝐵𝐺𝑀𝐼 / 𝒱𝒶𝓁ℴ 𝑃𝑟ℴ\n📍 𝐿𝑢𝑐𝑘𝑛ℴ𝓌, 𝐼𝑛𝒹𝒾𝒶' },
   { label: { en: '👑 Royal Creator & Tech', hi: '👑 रॉयल क्रिएटर और टेक' }, bio: '♛ 𝐑𝐨𝐲𝐚𝐥 𝐂𝐫𝐞𝐚𝐭𝐨𝐫 ♛\n✦ Gaming & Tech\n✦ DM for Collabs' },
   { label: { en: '🔥 FF / BGMI Esports Pro', hi: '🔥 FF / BGMI ईस्पोर्ट्स प्रो' }, bio: '🔥 𝐄𝐬𝐩𝐨𝐫𝐭𝐬 𝐀𝐭𝐡𝐥𝐞𝐭𝐞\n⚔ 999+ Free Fire\n🚀 Grind Never Stops' },
@@ -79,15 +81,13 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
 
   // Tool 1: Live Profile & Game Lobby Preview Card
   const [previewMode, setPreviewMode] = useState<'insta' | 'lobby'>('insta');
-  const [previewName, setPreviewName] = useState<string>('RR Tech Labs');
-  const [previewHandle, setPreviewHandle] = useState<string>('rrtechlabs_official');
-  const [previewPosts, setPreviewPosts] = useState<string>('4');
-  const [previewFollowers, setPreviewFollowers] = useState<string>('65+');
-  const [previewFollowing, setPreviewFollowing] = useState<string>('100%');
-  const [editingStat, setEditingStat] = useState<'posts' | 'followers' | 'following' | null>(null);
-  const [previewBio, setPreviewBio] = useState<string>(
-    '✨ 𝒟𝒾𝑔𝒾𝓉𝒶𝓁 𝒞𝓇ℯ𝒶𝓉ℴ𝓇\n🎮 𝐵𝐺𝑀𝐼 / 𝐹𝐹 𝑃𝑟𝑜\n📍 𝐿𝑢𝑐𝑘𝑛𝑜𝑤, 𝐼𝑛𝑑𝑖𝑎'
-  );
+  const [previewName, setPreviewName] = useState<string>(INSTA_DEFAULT_PROFILE.displayName);
+  const [previewHandle, setPreviewHandle] = useState<string>(INSTA_DEFAULT_PROFILE.usernameHandle);
+  const [previewCategory, setPreviewCategory] = useState<string>(INSTA_DEFAULT_PROFILE.categoryLine);
+  const [previewPosts, setPreviewPosts] = useState<string>(INSTA_DEFAULT_PROFILE.posts);
+  const [previewFollowers, setPreviewFollowers] = useState<string>(INSTA_DEFAULT_PROFILE.followers);
+  const [previewFollowing, setPreviewFollowing] = useState<string>(INSTA_DEFAULT_PROFILE.following);
+  const [previewBio, setPreviewBio] = useState<string>(INSTA_DEFAULT_PROFILE.bioLines);
   const [lobbyClan, setLobbyClan] = useState<string>('ɪɴᴅ・PRO');
 
   // Tool 2: Instagram Invisible Line-Break & Bio Spacer
@@ -382,9 +382,26 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
                   </label>
                   <input
                     id="preview-handle-input"
+                    data-testid="preview-handle-input"
                     type="text"
                     value={previewHandle}
                     onChange={(e) => setPreviewHandle(e.target.value)}
+                    className="h-10 w-full rounded-xl border border-slate-300 bg-white/80 px-3 text-xs font-medium text-slate-900 focus:border-orange-500 focus:outline-none dark:border-white/15 dark:bg-black/45 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="preview-category-input"
+                    className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300"
+                  >
+                    {lang === 'en' ? 'Category Line' : 'कैटेगरी लाइन'}
+                  </label>
+                  <input
+                    id="preview-category-input"
+                    data-testid="preview-category-input"
+                    type="text"
+                    value={previewCategory}
+                    onChange={(e) => setPreviewCategory(e.target.value)}
                     className="h-10 w-full rounded-xl border border-slate-300 bg-white/80 px-3 text-xs font-medium text-slate-900 focus:border-orange-500 focus:outline-none dark:border-white/15 dark:bg-black/45 dark:text-white"
                   />
                 </div>
@@ -472,122 +489,27 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
           {/* Realistic Dark Mockup Card */}
           <div className="lg:col-span-6">
             {previewMode === 'insta' ? (
-              <div
-                data-testid="insta-mockup-card"
-                className="rounded-xl border border-purple-500/30 bg-zinc-950/85 p-4 text-white shadow-lg"
-              >
-                <div className="flex items-center justify-between gap-2 border-b border-zinc-800 pb-2.5">
-                  <span className="truncate text-xs font-bold tracking-tight">
-                    @{previewHandle || 'rrtechlabs_official'}
-                  </span>
-                </div>
-
-                <div className="mt-3 flex items-center gap-4">
-                  <Glossy3DRREmblem size="md" />
-                  <div className="grid flex-1 grid-cols-3 text-center tabular-nums">
-                    <div
-                      onClick={() => setEditingStat('posts')}
-                      className="cursor-pointer rounded p-1 transition-colors hover:bg-white/5"
-                      title={lang === 'en' ? 'Tap to edit Live Apps' : 'बदलने के लिए टैप करें'}
-                    >
-                      {editingStat === 'posts' ? (
-                        <input
-                          type="text"
-                          autoFocus
-                          value={previewPosts}
-                          onChange={(e) => setPreviewPosts(e.target.value)}
-                          onBlur={() => setEditingStat(null)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') setEditingStat(null);
-                          }}
-                          className="mx-auto w-12 rounded border border-orange-500 bg-zinc-900 px-1 text-center text-xs font-bold text-white outline-none"
-                        />
-                      ) : (
-                        <div className="text-sm font-bold">{previewPosts || '0'}</div>
-                      )}
-                      <div className="text-[10px] text-zinc-400">
-                        {lang === 'en' ? 'Live Apps' : 'लाइव ऐप्स'}
-                      </div>
-                    </div>
-                    <div
-                      onClick={() => setEditingStat('followers')}
-                      className="cursor-pointer rounded p-1 transition-colors hover:bg-white/5"
-                      title={lang === 'en' ? 'Tap to edit Font Styles' : 'बदलने के लिए टैप करें'}
-                    >
-                      {editingStat === 'followers' ? (
-                        <input
-                          type="text"
-                          autoFocus
-                          value={previewFollowers}
-                          onChange={(e) => setPreviewFollowers(e.target.value)}
-                          onBlur={() => setEditingStat(null)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') setEditingStat(null);
-                          }}
-                          className="mx-auto w-12 rounded border border-orange-500 bg-zinc-900 px-1 text-center text-xs font-bold text-white outline-none"
-                        />
-                      ) : (
-                        <div className="text-sm font-bold">{previewFollowers || '0'}</div>
-                      )}
-                      <div className="text-[10px] text-zinc-400">
-                        {lang === 'en' ? 'Font Styles' : 'फ़ॉन्ट स्टाइल्स'}
-                      </div>
-                    </div>
-                    <div
-                      onClick={() => setEditingStat('following')}
-                      className="cursor-pointer rounded p-1 transition-colors hover:bg-white/5"
-                      title={lang === 'en' ? 'Tap to edit Offline Free' : 'बदलने के लिए टैप करें'}
-                    >
-                      {editingStat === 'following' ? (
-                        <input
-                          type="text"
-                          autoFocus
-                          value={previewFollowing}
-                          onChange={(e) => setPreviewFollowing(e.target.value)}
-                          onBlur={() => setEditingStat(null)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') setEditingStat(null);
-                          }}
-                          className="mx-auto w-12 rounded border border-orange-500 bg-zinc-900 px-1 text-center text-xs font-bold text-white outline-none"
-                        />
-                      ) : (
-                        <div className="text-sm font-bold">{previewFollowing || '0'}</div>
-                      )}
-                      <div className="text-[10px] text-zinc-400">
-                        {lang === 'en' ? 'Offline Free' : 'ऑफलाइन फ्री'}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-3 space-y-1">
-                  <div className="break-all text-sm font-bold text-white">
-                    {previewName || 'RR Tech Labs'}
-                  </div>
-                  <div className="whitespace-pre-line break-words text-xs leading-relaxed text-zinc-300">
-                    {previewBio}
-                  </div>
-                </div>
-
-                <div className="mt-3 flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const combined = `${previewName}\n${previewBio}`;
-                      onCopyText(combined, lang === 'en' ? 'Insta Bio' : 'इंस्टा बायो');
-                      markCopied('preview-insta');
-                    }}
-                    className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-sky-600 text-xs font-bold text-white hover:bg-sky-500"
-                  >
-                    {copiedId === 'preview-insta' ? (
-                      <Check width={14} height={14} className="h-3.5 w-3.5" />
-                    ) : (
-                      <Copy width={14} height={14} className="h-3.5 w-3.5" />
-                    )}
-                    <span>{lang === 'en' ? 'Copy Name + Bio' : 'नाम + बायो कॉपी'}</span>
-                  </button>
-                </div>
-              </div>
+              <RRProfileCard
+                lang={lang}
+                handle={previewHandle}
+                displayName={previewName}
+                categoryLine={previewCategory}
+                bioLines={previewBio}
+                posts={previewPosts}
+                followers={previewFollowers}
+                following={previewFollowing}
+                linkLabel={INSTA_DEFAULT_PROFILE.linkLabel}
+                linkUrl={MAIN_SITE_URL}
+                copied={copiedId === 'preview-insta'}
+                onChangePosts={setPreviewPosts}
+                onChangeFollowers={setPreviewFollowers}
+                onChangeFollowing={setPreviewFollowing}
+                onCopyProfile={(combined) => {
+                  onCopyText(combined, lang === 'en' ? 'Insta Bio' : 'इंस्टा बायो');
+                  markCopied('preview-insta');
+                }}
+                onFeedback={onFeedback}
+              />
             ) : (
               <div
                 data-testid="lobby-mockup-card"
@@ -619,21 +541,23 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
                   <span>{lang === 'en' ? 'Ready for Match' : 'मैच के लिए तैयार'}</span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    onCopyText(previewName, lang === 'en' ? 'Lobby Tag' : 'लॉबी टैग');
-                    markCopied('preview-lobby');
-                  }}
-                  className="mt-3 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-orange-600 text-xs font-bold text-white hover:bg-orange-500"
-                >
-                  {copiedId === 'preview-lobby' ? (
-                    <Check width={14} height={14} className="h-3.5 w-3.5" />
-                  ) : (
-                    <Copy width={14} height={14} className="h-3.5 w-3.5" />
-                  )}
-                  <span>{lang === 'en' ? 'Copy Player Tag' : 'प्लेयर टैग कॉपी करें'}</span>
-                </button>
+                <div className="mt-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onCopyText(previewName, lang === 'en' ? 'Lobby Tag' : 'लॉबी टैग');
+                      markCopied('preview-lobby');
+                    }}
+                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-white"
+                  >
+                    {copiedId === 'preview-lobby' ? (
+                      <Check width={14} height={14} className="h-3.5 w-3.5 text-emerald-300" />
+                    ) : (
+                      <Copy width={14} height={14} className="h-3.5 w-3.5 text-orange-300" />
+                    )}
+                    <span>{lang === 'en' ? 'Copy Player Tag' : 'प्लेयर टैग कॉपी करें'}</span>
+                  </button>
+                </div>
               </div>
             )}
           </div>

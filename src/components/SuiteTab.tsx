@@ -2,47 +2,59 @@ import React, { useState } from 'react';
 import {
   Check,
   Copy,
-  Download,
-  Languages,
   Mail,
-  Share2,
-  ShieldCheck,
-  Smartphone,
-  Sparkles,
+  MessageSquareWarning,
+  RotateCcw,
 } from 'lucide-react';
 import {
+  DEFAULT_GLOW_INTENSITY,
+  formatGlowIntensityLabel,
+  GLOW_INTENSITY_STEP,
+  MAX_GLOW_INTENSITY,
+  MIN_GLOW_INTENSITY,
+} from '../utils/glowSettings';
+import {
   APP_SUITE_LIST,
-  FAQ_ITEMS,
+  LIVE_APP_COUNT,
+  LIVE_APP_PILL_CLASS,
   SUPPORT_EMAIL,
-  URL_INSTAGRAM,
-  URL_TELEGRAM,
 } from '../data/appSuite';
-import { AppSuiteIcon, GlossyInstagramIcon, GlossyTelegramIcon } from './BrandAndAppIcons';
+import { AppSuiteIcon } from './BrandAndAppIcons';
+import { OfficialSocialChannelsCard } from './OfficialSocialChannelsCard';
 import { NeonBikeStuntsOverlay } from './NeonBikeStuntsOverlay';
+import { LegalDisclosureHub } from './LegalDisclosureHub';
+import { IssueReportModal } from './IssueReportModal';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import type { Language } from '../types';
 
 interface SuiteTabProps {
   lang: Language;
+  favoritesCount: number;
+  onClearFavorites: () => void;
   onToggleLang: () => void;
   hapticEnabled: boolean;
   onToggleHaptic: () => void;
+  glowIntensity: number;
+  onChangeGlowIntensity: (next: number) => void;
   onNotify: (msg: string) => void;
   onFeedback: () => void;
 }
 
 export const SuiteTab: React.FC<SuiteTabProps> = ({
   lang,
+  favoritesCount,
+  onClearFavorites,
   onToggleLang,
   hapticEnabled,
   onToggleHaptic,
+  glowIntensity,
+  onChangeGlowIntensity,
   onNotify,
   onFeedback,
 }) => {
-  const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [showIOSGuide, setShowIOSGuide] = useState(false);
-  const [showPrivacyText, setShowPrivacyText] = useState(false);
+  const [ticketModalOpen, setTicketModalOpen] = useState(false);
   const { isInstallable, isIOS, install } = usePWAInstall();
 
   const handleCopyEmail = async () => {
@@ -92,25 +104,33 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
   ];
 
   return (
-    <div className="space-y-3.5">
-      {/* Box A: Top Branded Hero Engine Card with 4 Non-Overlapping Neon Stunt Bikes behind z-[2] content */}
+    <div data-testid="settings-sections-root" className="space-y-2.5">
+      {/* Top Branded Hero Engine Card with 4 Non-Overlapping Neon Stunt Bikes behind z-[2] content */}
       <section
         data-testid="settings-engine-highlight"
-        className="rr-glass-card relative overflow-hidden rounded-2xl p-3 sm:p-4"
+        className="rr-glass-card relative overflow-hidden rounded-2xl p-2.5 sm:p-3"
       >
         <NeonBikeStuntsOverlay cardId="box-a-settings-hero" />
         <div className="relative z-[2]">
-          <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-purple-400/40 bg-gradient-to-br from-purple-600 via-fuchsia-600 to-orange-500 text-white shadow-md">
-              <Sparkles width={20} height={20} className="h-5 w-5" />
-            </div>
+          <div className="flex items-start gap-2.5">
+            <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-purple-400/45 bg-black shadow-[0_0_16px_rgba(192,132,252,0.3)]">
+              <img
+                src="/icons/font-engine-3d.png"
+                alt="Unicode Font Engine"
+                width={40}
+                height={40}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover select-none"
+              />
+            </span>
             <div className="min-w-0 flex-1">
-              <h2 className="font-display rr-theme-gradient-text text-sm font-extrabold">
+              <h2 className="font-display rr-theme-gradient-text text-[14px] font-extrabold leading-tight">
                 {lang === 'en'
                   ? 'Unicode Font Engine • by RR Tech Labs'
                   : 'यूनिकोड फ़ॉन्ट इंजन • RR Tech Labs द्वारा'}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-300">
+              <p className="mt-0.5 text-[10.5px] sm:text-[11px] leading-snug text-slate-300">
                 {lang === 'en'
                   ? 'Fast local Unicode typography studio built for WhatsApp, Instagram, YouTube, BGMI & Free Fire.'
                   : 'WhatsApp, Instagram, YouTube, BGMI और Free Fire के लिए तेज़ ऑफलाइन यूनिकोड स्टूडियो।'}
@@ -120,12 +140,12 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
 
           <div
             data-testid="settings-status-pills"
-            className="mt-3 flex flex-wrap items-center gap-1.5"
+            className="mt-2.5 flex flex-wrap items-center gap-1.5"
           >
             {engineBadges.map((badge) => (
               <span
                 key={badge.label}
-                className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-bold ${badge.cls}`}
+                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10.5px] font-bold ${badge.cls}`}
               >
                 {badge.label}
               </span>
@@ -134,56 +154,37 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
         </div>
       </section>
 
-      {/* App Controls Card (Exact Slim Order) */}
-      <section className="rr-glass-card rounded-2xl p-3 sm:p-4 space-y-2">
-        <h2 className="font-display rr-theme-gradient-text text-sm font-extrabold">
+      {/* Sections 1, 2, 3: App Language, Share on WhatsApp, 1-Tap Install (+ compact Haptic toggle) */}
+      <section
+        data-testid="settings-app-controls"
+        className="rr-glass-card rounded-2xl p-2.5 sm:p-3 space-y-2"
+      >
+        <h2 className="font-display rr-theme-gradient-text text-[14px] font-extrabold leading-tight">
           {lang === 'en' ? 'App Controls' : 'ऐप कंट्रोल्स'}
         </h2>
 
-        {/* 1. Haptic Feedback Toggle */}
-        <div className="flex min-h-[46px] items-center justify-between gap-3 rounded-lg border border-white/15 bg-black/45 px-3 py-2">
+        {/* 1. App Language (EN / हिंदी) */}
+        <div
+          data-testid="settings-section-language"
+          className="flex min-h-[44px] items-center justify-between gap-2.5 rounded-xl border border-white/15 bg-black/45 px-2.5 py-2"
+        >
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-orange-500/30 bg-orange-500/15 text-orange-400">
-              <Smartphone width={16} height={16} className="h-4 w-4" />
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-sky-400/40 bg-black shadow-[0_0_12px_rgba(56,189,248,0.24)]">
+              <img
+                src="/icons/language-3d.png"
+                alt="App Language"
+                width={36}
+                height={36}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover select-none"
+              />
             </span>
             <div className="min-w-0">
-              <div className="truncate text-xs font-bold text-white">
-                {lang === 'en' ? 'Haptic Feedback' : 'हैप्टिक वाइब्रेशन फीडबैक'}
-              </div>
-              <div className="truncate text-[11px] text-slate-300">
-                {lang === 'en' ? 'Subtle tap vibration on copy' : 'कॉपी करने पर हल्का वाइब्रेशन'}
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={hapticEnabled}
-            aria-label={lang === 'en' ? 'Toggle Haptic Feedback' : 'हैप्टिक फीडबैक बदलें'}
-            onClick={onToggleHaptic}
-            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-              hapticEnabled ? 'bg-orange-600' : 'bg-zinc-700'
-            }`}
-          >
-            <span
-              className={`block h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                hapticEnabled ? 'translate-x-6' : 'translate-x-1'
-              }`}
-            />
-          </button>
-        </div>
-
-        {/* 2. Synced Sliding EN / हिंदी Switch */}
-        <div className="flex min-h-[46px] items-center justify-between gap-3 rounded-lg border border-white/15 bg-black/45 px-3 py-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-500/30 bg-sky-500/15 text-sky-400">
-              <Languages width={16} height={16} className="h-4 w-4" />
-            </span>
-            <div className="min-w-0">
-              <div className="truncate text-xs font-bold text-white">
+              <div className="truncate text-[12.5px] font-bold text-white">
                 {lang === 'en' ? 'App Language' : 'ऐप की भाषा'}
               </div>
-              <div className="truncate text-[11px] text-slate-300">
+              <div className="truncate text-[10.5px] sm:text-[11px] text-slate-300">
                 {lang === 'en' ? 'Instant EN / हिंदी switch' : 'तुरंत EN / हिंदी बदलाव'}
               </div>
             </div>
@@ -198,7 +199,7 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
               onFeedback();
               onToggleLang();
             }}
-            className="relative grid h-8 w-28 shrink-0 grid-cols-2 items-center rounded-full border border-white/15 bg-zinc-900 p-0.5 text-[11px] font-bold"
+            className="relative grid h-7 w-[104px] shrink-0 grid-cols-2 items-center rounded-full border border-white/15 bg-zinc-900 p-0.5 text-[11px] font-bold"
           >
             <span
               aria-hidden="true"
@@ -223,7 +224,7 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
           </button>
         </div>
 
-        {/* 3. Share on WhatsApp */}
+        {/* 2. Share on WhatsApp */}
         <a
           href={
             'https://' +
@@ -236,7 +237,8 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
           }
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => {
+          onClick={(e) => {
+            e.stopPropagation();
             onFeedback();
             const msg =
               lang === 'en'
@@ -246,203 +248,205 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
             onNotify(lang === 'en' ? 'Share message copied' : 'शेयर मैसेज कॉपी हो गया');
           }}
           data-testid="whatsapp-share-btn"
-          className="rr-3d-pill-btn flex min-h-[46px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-white shadow-md transition-all active:translate-y-[1px]"
+          className="relative flex min-h-[44px] w-full items-center justify-between gap-2.5 overflow-hidden rounded-xl px-2.5 py-2 text-left text-white transition-all active:scale-[0.98]"
         >
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/30 bg-white/20 text-white">
-              <Share2 width={16} height={16} className="h-4 w-4" />
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-emerald-400/45 bg-black shadow-[0_0_12px_rgba(52,211,153,0.24)]">
+              <img
+                src="/icons/share-3d.png"
+                alt="Share on WhatsApp"
+                width={36}
+                height={36}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover select-none"
+              />
             </span>
             <div className="min-w-0">
-              <div className="truncate text-xs font-bold text-white">
+              <div className="truncate text-[12.5px] font-bold text-white">
                 {lang === 'en' ? 'Share on WhatsApp' : 'WhatsApp पर शेयर करें'}
               </div>
-              <div className="truncate text-[11px] text-orange-100">
+              <div className="truncate text-[10.5px] sm:text-[11px] text-slate-300">
                 {lang === 'en'
                   ? 'Send this free font studio to friends'
                   : 'दोस्तों को यह फ्री फ़ॉन्ट स्टूडियो भेजें'}
               </div>
             </div>
           </div>
-          <span className="shrink-0 rounded-lg bg-white/20 px-2.5 py-1 text-xs font-bold text-white">
+          <span className="shrink-0 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-200">
             {lang === 'en' ? 'Share' : 'शेयर'}
           </span>
         </a>
 
-        {/* 4. Clickable 1-Tap Install Button (beforeinstallprompt + tip toast) */}
+        {/* 3. 1-Tap Install */}
         <button
           type="button"
           data-testid="pwa-install-btn"
           onClick={handlePWAInstallClick}
-          className="rr-3d-pill-btn flex min-h-[46px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-white shadow-md transition-all active:translate-y-[1px]"
+          className="relative flex min-h-[44px] w-full items-center justify-between gap-2.5 overflow-hidden rounded-xl px-2.5 py-2 text-left text-white transition-all active:scale-[0.98]"
         >
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/30 bg-white/20 text-white">
-              <Download width={16} height={16} className="h-4 w-4" />
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-orange-400/45 bg-black shadow-[0_0_12px_rgba(251,146,60,0.24)]">
+              <img
+                src="/icons/install-3d.png"
+                alt="1-Tap Install"
+                width={36}
+                height={36}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover select-none"
+              />
             </span>
             <div className="min-w-0">
-              <div className="truncate text-xs font-bold text-white">
+              <div className="truncate text-[12.5px] font-bold text-white">
                 {lang === 'en' ? '1-Tap Install' : '1-टैप ऐप इंस्टॉल'}
               </div>
-              <div className="truncate text-[11px] text-orange-100">
+              <div className="truncate text-[10.5px] sm:text-[11px] text-slate-300">
                 {lang === 'en' ? 'Install app for instant offline access' : 'ऑफलाइन चलाने के लिए इंस्टॉल करें'}
               </div>
             </div>
           </div>
-          <span className="shrink-0 rounded-lg bg-white/20 px-2.5 py-1 text-xs font-bold text-white">
+          <span className="shrink-0 rounded-full border border-orange-400/45 bg-orange-500/15 px-3 py-1 text-[11px] font-bold text-orange-200">
             {lang === 'en' ? 'Install' : 'इंस्टॉल'}
           </span>
         </button>
 
-        {/* 5. Expandable 100% On-Device Privacy Policy (Plain 10px CSS Chevron) */}
-        <div className="rounded-lg border border-white/15 bg-black/45">
-          <button
-            type="button"
-            aria-expanded={showPrivacyText}
-            onClick={() => {
-              onFeedback();
-              setShowPrivacyText((v) => !v);
-            }}
-            className="flex min-h-[46px] w-full items-center justify-between gap-3 px-3 py-2 text-left"
-          >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-teal-500/30 bg-teal-500/15 text-teal-400">
-                <ShieldCheck width={16} height={16} className="h-4 w-4" />
-              </span>
-              <div className="min-w-0">
-                <div className="truncate text-xs font-bold text-white">
-                  {lang === 'en'
-                    ? '100% On-Device Privacy Policy'
-                    : '100% ऑन-डिवाइस गोपनीयता नीति'}
-                </div>
-                <div className="truncate text-[11px] text-slate-300">
-                  {lang === 'en'
-                    ? 'Zero tracking · Local browser storage only'
-                    : 'शून्य ट्रैकिंग · केवल स्थानीय स्टोरेज'}
-                </div>
+        {/* Compact Haptic Feedback Toggle */}
+        <div className="flex min-h-[40px] items-center justify-between gap-2.5 rounded-xl border border-white/12 bg-black/40 px-2.5 py-1.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-amber-400/40 bg-black shadow-[0_0_12px_rgba(251,146,60,0.22)]">
+              <img
+                src="/icons/haptic-3d.png"
+                alt="Haptic Feedback"
+                width={36}
+                height={36}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover select-none"
+              />
+            </span>
+            <div className="min-w-0">
+              <div className="truncate text-[12px] font-bold text-slate-100">
+                {lang === 'en' ? 'Haptic Feedback' : 'हैप्टिक वाइब्रेशन'}
+              </div>
+              <div className="truncate text-[10.5px] text-slate-400">
+                {lang === 'en' ? 'Subtle tap vibration on copy' : 'कॉपी करने पर हल्का वाइब्रेशन'}
               </div>
             </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={hapticEnabled}
+            aria-label={lang === 'en' ? 'Toggle Haptic Feedback' : 'हैप्टिक फीडबैक बदलें'}
+            onClick={onToggleHaptic}
+            className={`relative h-5 w-10 shrink-0 rounded-full transition-colors ${
+              hapticEnabled ? 'bg-orange-600' : 'bg-zinc-700'
+            }`}
+          >
             <span
-              aria-hidden="true"
-              className={`rr-chevron text-slate-300 ${
-                showPrivacyText ? 'rr-chevron-open' : ''
+              className={`block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
+                hapticEnabled ? 'translate-x-[22px]' : 'translate-x-1'
               }`}
             />
           </button>
-          {showPrivacyText && (
-            <p className="border-t border-white/10 px-3 py-2.5 text-xs leading-relaxed text-slate-300">
-              {lang === 'en'
-                ? 'Stylish Fonts & Nickname Generator runs 100% offline in your browser. Typed text, generated nicknames, and saved favorites stay exclusively in your localStorage and never leave your device.'
-                : 'यह ऐप 100% ऑफलाइन आपके ब्राउज़र में चलता है। आपका टेक्स्ट और सेव किए गए निकनेम केवल आपके डिवाइस में रहते हैं और कभी बाहर नहीं भेजे जाते।'}
-            </p>
-          )}
         </div>
 
-        {/* 6. FAQs (Plain 10px CSS Chevrons) */}
-        <div className="pt-1.5">
-          <h3 className="mb-1.5 text-xs font-bold text-slate-200">
-            {lang === 'en' ? 'FAQs' : 'अक्सर पूछे जाने वाले प्रश्न (FAQ)'}
-          </h3>
-          <div className="space-y-1.5">
-            {FAQ_ITEMS.map((faq) => {
-              const isOpen = openFaqId === faq.id;
-              return (
-                <div
-                  key={faq.id}
-                  className="rounded-lg border border-white/15 bg-black/45"
+        {/* Compact Neon Glow Intensity Slider */}
+        <div
+          data-testid="settings-glow-slider-row"
+          className="rounded-xl border border-white/12 bg-black/40 px-2.5 py-2 space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-cyan-400/45 bg-black shadow-[0_0_12px_rgba(56,189,248,0.25)]">
+                <img
+                  src="/icons/glow-3d.png"
+                  alt="Neon Glow Intensity"
+                  width={36}
+                  height={36}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover select-none"
+                />
+              </span>
+              <div className="min-w-0">
+                <label
+                  htmlFor="neon-glow-slider"
+                  className="block truncate text-[12px] font-bold text-slate-100"
                 >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => {
-                      onFeedback();
-                      setOpenFaqId(isOpen ? null : faq.id);
-                    }}
-                    className="flex min-h-[46px] w-full items-center justify-between gap-3 px-3 py-2 text-left text-xs font-bold text-white"
-                  >
-                    <span className="leading-snug">{faq.question[lang]}</span>
-                    <span
-                      aria-hidden="true"
-                      className={`rr-chevron text-slate-300 ${
-                        isOpen ? 'rr-chevron-open' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <p className="border-t border-white/10 px-3 py-2.5 text-xs leading-relaxed text-slate-300">
-                      {faq.answer[lang]}
-                    </p>
-                  )}
+                  {lang === 'en' ? 'Neon Glow Intensity' : 'नियॉन ग्लो तीव्रता'}
+                </label>
+                <div className="truncate text-[10.5px] text-slate-400">
+                  {lang === 'en'
+                    ? 'Customize card hover gradient brightness'
+                    : 'कार्ड होवर ग्रेडिएंट की चमक बदलें'}
                 </div>
-              );
-            })}
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <span
+                data-testid="neon-glow-value"
+                className="tabular-nums text-[11px] font-extrabold text-cyan-300"
+              >
+                {formatGlowIntensityLabel(glowIntensity)}
+              </span>
+              {glowIntensity !== DEFAULT_GLOW_INTENSITY && (
+                <button
+                  type="button"
+                  data-testid="neon-glow-reset-btn"
+                  onClick={() => {
+                    onFeedback();
+                    onChangeGlowIntensity(DEFAULT_GLOW_INTENSITY);
+                  }}
+                  aria-label={lang === 'en' ? 'Reset neon glow intensity' : 'ग्लो तीव्रता रीसेट करें'}
+                  className="inline-flex h-6 items-center gap-1 rounded-md border border-white/15 bg-black/50 px-1.5 text-[10px] font-bold text-slate-200 hover:border-cyan-400"
+                >
+                  <RotateCcw width={10} height={10} className="h-2.5 w-2.5" />
+                  <span>{lang === 'en' ? 'Reset' : 'रीसेट'}</span>
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="tabular-nums text-[10px] font-semibold text-slate-400">
+              {MIN_GLOW_INTENSITY}%
+            </span>
+            <input
+              id="neon-glow-slider"
+              data-testid="neon-glow-slider"
+              type="range"
+              min={MIN_GLOW_INTENSITY}
+              max={MAX_GLOW_INTENSITY}
+              step={GLOW_INTENSITY_STEP}
+              value={glowIntensity}
+              onChange={(e) => onChangeGlowIntensity(Number(e.target.value))}
+              className="h-1.5 min-w-0 flex-1 cursor-pointer appearance-none rounded-lg bg-zinc-800 accent-cyan-400"
+            />
+            <span className="tabular-nums text-[10px] font-semibold text-slate-400">
+              {MAX_GLOW_INTENSITY}%
+            </span>
           </div>
         </div>
       </section>
 
-      {/* Official Social Channels Card */}
-      <section className="rr-glass-card rounded-2xl p-3 sm:p-4 space-y-2.5">
-        <h2 className="font-display rr-theme-gradient-text text-sm font-extrabold">
-          {lang === 'en' ? 'Official Social Channels' : 'आधिकारिक सोशल चैनल्स'}
-        </h2>
+      {/* Section 4: Official Social Channels */}
+      <OfficialSocialChannelsCard lang={lang} variant="settings" onFeedback={onFeedback} />
 
-        <div data-testid="settings-socials-list" className="flex flex-col gap-2">
-          <div className="flex min-h-[54px] w-full items-center justify-between gap-3 rounded-lg border border-white/15 bg-black/45 px-3 py-2">
-            <div className="flex min-w-0 items-center gap-3">
-              <GlossyInstagramIcon size="lg" />
-              <div className="min-w-0">
-                <div className="text-xs font-bold text-white">Instagram</div>
-                <div className="truncate text-[11px] text-slate-300">
-                  @rrtechlabs_official
-                </div>
-              </div>
-            </div>
-            <a
-              href={URL_INSTAGRAM}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onFeedback}
-              className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-r from-pink-600 to-orange-500 px-3.5 text-xs font-bold text-white shadow-sm hover:brightness-105"
-            >
-              {lang === 'en' ? 'Follow' : 'फ़ॉलो'}
-            </a>
-          </div>
-
-          <div className="flex min-h-[54px] w-full items-center justify-between gap-3 rounded-lg border border-white/15 bg-black/45 px-3 py-2">
-            <div className="flex min-w-0 items-center gap-3">
-              <GlossyTelegramIcon size="lg" />
-              <div className="min-w-0">
-                <div className="text-xs font-bold text-white">
-                  {lang === 'en' ? 'Telegram' : 'टेलीग्राम'}
-                </div>
-                <div className="truncate text-[11px] text-slate-300">
-                  {lang === 'en' ? 'RR Free Tech & AI Tools' : 'RR फ्री टेक और AI टूल्स'}
-                </div>
-              </div>
-            </div>
-            <a
-              href={URL_TELEGRAM}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onFeedback}
-              className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-sky-600 px-3.5 text-xs font-bold text-white shadow-sm hover:bg-sky-500"
-            >
-              {lang === 'en' ? 'Join' : 'जॉइन'}
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* RR Tech Labs App Suite ("6 / 6 Live" badge + Crisp 44x44 Inline 3D Icons) */}
-      <section className="rr-glass-card rounded-2xl p-3 sm:p-4 space-y-2.5">
+      {/* Section 5: RR Tech Labs App Suite (Crisp 38px Realistic 3D Logos) */}
+      <section
+        data-testid="settings-section-app-suite"
+        className="rr-glass-card rounded-2xl p-2.5 sm:p-3 space-y-2"
+      >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display rr-theme-gradient-text text-sm font-extrabold">
+          <h2 className="font-display rr-theme-gradient-text text-[14px] font-extrabold leading-tight">
             {lang === 'en' ? 'RR Tech Labs App Suite' : 'RR Tech Labs ऐप सूट'}
           </h2>
           <span
             data-testid="app-suite-live-badge"
-            className="tabular-nums inline-flex shrink-0 items-center rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300"
+            className="tabular-nums inline-flex shrink-0 items-center rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10.5px] font-bold text-emerald-300"
           >
-            6 / 6 Live
+            {LIVE_APP_COUNT} / {LIVE_APP_COUNT} Live
           </span>
         </div>
 
@@ -452,15 +456,15 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
             return (
               <div
                 key={app.id}
-                className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/15 bg-black/45 px-3 py-2.5"
+                className="flex w-full items-center justify-between gap-2.5 rounded-xl border border-white/15 bg-black/45 px-2.5 py-2"
               >
-                <div className="flex min-w-0 items-center gap-3">
-                  <AppSuiteIcon item={app} size="lg" />
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <AppSuiteIcon item={app} size="md" />
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-bold text-white">
+                    <div className="truncate text-[12.5px] font-bold text-white">
                       {app.name}
                     </div>
-                    <div className="truncate text-[11px] text-slate-300">
+                    <div className="truncate text-[10.5px] sm:text-[11px] text-slate-300">
                       {app.subtitle[lang]}
                     </div>
                   </div>
@@ -471,14 +475,17 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
                     href={app.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={onFeedback}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onFeedback();
+                    }}
                     aria-label={`${lang === 'en' ? 'Open' : 'खोलें'} ${app.name}`}
-                    className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25"
+                    className={LIVE_APP_PILL_CLASS}
                   >
                     {app.statusLabel[lang]}
                   </a>
                 ) : (
-                  <span className="inline-flex h-7 shrink-0 items-center rounded-lg border border-white/10 bg-zinc-900 px-2.5 text-[11px] font-semibold text-slate-400">
+                  <span className="inline-flex h-7 shrink-0 items-center rounded-lg border border-white/10 bg-zinc-900 px-2.5 text-[10.5px] font-semibold text-slate-400">
                     {app.statusLabel[lang]}
                   </span>
                 )}
@@ -488,61 +495,123 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
         </div>
       </section>
 
-      {/* Dedicated 3-Row 24/7 Support Card */}
+      {/* Section 6: RR Tech Labs • 24/7 Support & Help Desk */}
       <section
         data-testid="settings-customer-support"
-        className="rr-glass-card rounded-2xl p-3 sm:p-4 space-y-2"
+        className="rr-glass-card rounded-2xl p-2.5 sm:p-3 space-y-2"
       >
-        {/* Row 1: Title + Green "Active" Pill */}
+        {/* Header Row: Glowing 3D Amber-Gold Support Emblem + Title + Subtitle + Emerald Active Pill */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/15 text-amber-400">
-              <Mail width={16} height={16} className="h-4 w-4" />
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-200/45 bg-gradient-to-br from-amber-300 via-amber-500 to-orange-700 text-zinc-950 shadow-[0_4px_14px_rgba(245,158,11,0.35),inset_0_1px_2px_rgba(255,255,255,0.6)]">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0.5 top-0.5 h-[42%] rounded-t-lg bg-gradient-to-b from-white/45 to-transparent"
+              />
+              <Mail width={17} height={17} className="relative z-[1] h-[17px] w-[17px]" />
             </span>
-            <h2 className="font-display truncate text-sm font-bold text-white">
-              {lang === 'en'
-                ? 'RR Tech Labs • 24/7 Support'
-                : 'RR Tech Labs • 24/7 सपोर्ट'}
-            </h2>
+            <div className="min-w-0">
+              <h2 className="font-display truncate text-[13.5px] font-extrabold leading-tight text-white">
+                {lang === 'en'
+                  ? 'RR Tech Labs • 24/7 Support'
+                  : 'RR Tech Labs • 24/7 सपोर्ट'}
+              </h2>
+              <p className="truncate text-[10.5px] sm:text-[11px] font-medium text-amber-300/90">
+                {lang === 'en' ? 'Help & Complaint Desk' : 'हेल्प व शिकायत डेस्क'}
+              </p>
+            </div>
           </div>
           <span
             data-testid="support-active-pill"
-            className="inline-flex shrink-0 items-center rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300"
+            className="inline-flex shrink-0 items-center rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-300"
           >
             {lang === 'en' ? 'Active' : 'सक्रिय'}
           </span>
         </div>
 
-        {/* Row 2: Single-line email */}
-        <p className="truncate rounded-lg border border-white/10 bg-black/45 px-3 py-2 text-xs font-medium text-slate-200">
-          {SUPPORT_EMAIL}
-        </p>
+        {/* Smoked-Glass Email Strip with Copy Email + Send Email */}
+        <div className="rounded-xl border border-white/12 bg-black/50 p-2 space-y-2">
+          <p className="truncate px-1 text-[12px] font-semibold text-slate-100">
+            {SUPPORT_EMAIL}
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-testid="copy-support-email-btn"
+              onClick={handleCopyEmail}
+              className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-zinc-900/85 px-2.5 text-[11px] font-bold text-white transition-colors hover:border-amber-400/60"
+            >
+              {copiedEmail ? (
+                <Check width={13} height={13} className="h-3.5 w-3.5 text-emerald-400" />
+              ) : (
+                <Copy width={13} height={13} className="h-3.5 w-3.5 text-amber-400" />
+              )}
+              <span>{lang === 'en' ? 'Copy Email' : 'ईमेल कॉपी करें'}</span>
+            </button>
+            <a
+              href={`mailto:${SUPPORT_EMAIL}?subject=Stylish%20Fonts%20Support`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onFeedback();
+              }}
+              data-testid="send-support-email-link"
+              className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 px-2.5 text-[11px] font-bold text-white shadow-sm hover:brightness-105"
+            >
+              <Mail width={13} height={13} className="h-3.5 w-3.5" />
+              <span>{lang === 'en' ? 'Send Email' : 'मेल भेजें'}</span>
+            </a>
+          </div>
+        </div>
 
-        {/* Row 3: Copy Email + Send Email */}
-        <div className="flex items-center gap-2">
+        {/* Compact Inline Instant Ticket Desk Row */}
+        <div
+          data-testid="support-ticket-row"
+          className="flex min-h-[40px] items-center justify-between gap-2.5 rounded-xl border border-white/12 bg-black/45 px-2.5 py-1.5"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-lg border border-amber-400/35 bg-amber-500/15 text-amber-300">
+              <MessageSquareWarning width={13} height={13} className="h-3.5 w-3.5" />
+            </span>
+            <div className="min-w-0">
+              <div className="truncate text-[12px] font-bold text-white">
+                {lang === 'en' ? 'Instant Ticket Desk' : 'इंस्टेंट टिकट डेस्क'}
+              </div>
+              <div className="truncate text-[10.5px] text-slate-400">
+                {lang === 'en' ? 'Save locally & send via email' : 'लोकली सेव करें व मेल भेजें'}
+              </div>
+            </div>
+          </div>
           <button
             type="button"
-            data-testid="copy-support-email-btn"
-            onClick={handleCopyEmail}
-            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-black/55 px-3 text-xs font-bold text-white hover:border-orange-500"
+            data-testid="report-issue-btn"
+            onClick={() => {
+              onFeedback();
+              setTicketModalOpen(true);
+            }}
+            className="inline-flex h-7 shrink-0 items-center rounded-lg border border-amber-400/45 bg-amber-500/15 px-2.5 text-[11px] font-bold text-amber-200 transition-colors hover:bg-amber-500/25"
           >
-            {copiedEmail ? (
-              <Check width={14} height={14} className="h-3.5 w-3.5 text-emerald-400" />
-            ) : (
-              <Copy width={14} height={14} className="h-3.5 w-3.5 text-orange-400" />
-            )}
-            <span>{lang === 'en' ? 'Copy Email' : 'ईमेल कॉपी करें'}</span>
+            {lang === 'en' ? 'Report Issue' : 'रिपोर्ट करें'}
           </button>
-          <a
-            href={`mailto:${SUPPORT_EMAIL}?subject=Stylish%20Fonts%20Support`}
-            onClick={onFeedback}
-            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-orange-600 px-3 text-xs font-bold text-white hover:bg-orange-500"
-          >
-            <Mail width={14} height={14} className="h-3.5 w-3.5" />
-            <span>{lang === 'en' ? 'Send Email' : 'मेल भेजें'}</span>
-          </a>
         </div>
       </section>
+
+      {/* Section 7: Legal, Trust & Company Disclosure Hub (Right Below Support) */}
+      <LegalDisclosureHub
+        lang={lang}
+        favoritesCount={favoritesCount}
+        onClearFavorites={onClearFavorites}
+        onOpenTicketDesk={() => setTicketModalOpen(true)}
+        onFeedback={onFeedback}
+      />
+
+      {/* In-App Dark Smoked-Glass Issue Report Modal */}
+      <IssueReportModal
+        open={ticketModalOpen}
+        lang={lang}
+        onClose={() => setTicketModalOpen(false)}
+        onNotify={onNotify}
+        onFeedback={onFeedback}
+      />
 
       {/* iOS Safari Install Guide Modal */}
       {showIOSGuide && (
@@ -551,8 +620,8 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-purple-500/30 bg-zinc-950 p-5 shadow-2xl">
-            <h3 className="font-display text-base font-bold text-white">
+          <div className="w-full max-w-sm rounded-2xl border border-purple-500/30 bg-zinc-950 p-4 shadow-2xl">
+            <h3 className="font-display text-sm font-bold text-white">
               {lang === 'en' ? 'Install on iPhone / iPad' : 'iPhone / iPad पर इंस्टॉल करें'}
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
@@ -563,7 +632,7 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
             <button
               type="button"
               onClick={() => setShowIOSGuide(false)}
-              className="mt-4 h-11 w-full rounded-xl bg-orange-600 text-xs font-bold text-white hover:bg-orange-500"
+              className="mt-3.5 h-10 w-full rounded-xl bg-orange-600 text-xs font-bold text-white hover:bg-orange-500"
             >
               {lang === 'en' ? 'Close' : 'बंद करें'}
             </button>

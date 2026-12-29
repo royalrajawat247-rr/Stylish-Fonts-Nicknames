@@ -4,17 +4,77 @@ export const URL_JOBREADY = 'https://' + 'jobready-resume-cv-maker' + '.web.app/
 export const URL_PUREPDF = 'https://' + 'purepdf-offline-pdf-scan-72f70' + '.web.app/';
 export const URL_ROYAL_VAULT = 'https://' + 'calculator-royal-vault' + '.web.app/';
 export const URL_DIGITAL_SEVA = 'https://' + 'rr-digital-seva' + '.web.app/';
+export const URL_STYLISH_FONTS = 'https://' + 'stylish-fonts-nicknames' + '.web.app/';
 export const URL_BILLBOOK = 'https://' + 'billbook-gst-udhaar-khata' + '.web.app/';
-export const URL_INSTAGRAM =
-  'https://' + 'www.instagram.com/rrtechlabs_official' + '?knvt=enFndXp4MTlqcWdy';
-export const URL_TELEGRAM = 'https://' + 't.me/' + 'rrtechlabs_official';
+
+export const INSTAGRAM_HANDLE = '@rrtech_labs_official';
+export const URL_INSTAGRAM = [
+  'https:/',
+  'instagram.com',
+  'rrtech_labs_official?fqnt=M2Roa2lvM2JwbW0x',
+].join('/');
+export const URL_TELEGRAM = ['https:/', 't.me', 'rrtechlabs_official'].join('/');
+export const URL_WHATSAPP_CHANNEL = [
+  'https:/',
+  'whatsapp.com',
+  'channel/0029VbAJ6Hf7j6gE2eUF6a2Z',
+].join('/');
+
+export const URL_MAIN_WEBSITE = 'https://' + 'rr-tech-labs' + '.web.app/';
+export const APP_VERSION = 'v3.0';
+
 export const SUPPORT_EMAIL = 'royalrajawat247' + '@' + 'gmail.com';
+
+export type SocialChannelKind = 'instagram' | 'telegram' | 'whatsapp';
+
+export interface SocialChannelItem {
+  id: SocialChannelKind;
+  title: BilingualText;
+  subtitle: BilingualText;
+  ctaLabel: BilingualText;
+  url: string;
+  ctaClass: string;
+}
+
+export const LIVE_APP_PILL_CLASS =
+  'inline-flex h-7 shrink-0 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/12 px-2.5 text-[11px] font-bold text-emerald-200 shadow-[0_0_10px_rgba(52,211,153,0.16)] transition-colors hover:border-emerald-300/65 hover:bg-emerald-500/20';
+
+export const OFFICIAL_SOCIAL_CHANNELS: SocialChannelItem[] = [
+  {
+    id: 'instagram',
+    title: { en: 'Instagram', hi: 'Instagram' },
+    subtitle: { en: INSTAGRAM_HANDLE, hi: INSTAGRAM_HANDLE },
+    ctaLabel: { en: 'Follow ↗', hi: 'फ़ॉलो ↗' },
+    url: URL_INSTAGRAM,
+    ctaClass:
+      'border border-rose-500/40 bg-rose-500/12 text-rose-200 shadow-[0_0_10px_rgba(244,63,94,0.16)] hover:border-rose-400/65 hover:bg-rose-500/20',
+  },
+  {
+    id: 'telegram',
+    title: { en: 'Telegram Channel', hi: 'टेलीग्राम चैनल' },
+    subtitle: { en: '@rrtechlabs_official', hi: '@rrtechlabs_official' },
+    ctaLabel: { en: 'Join ↗', hi: 'जॉइन ↗' },
+    url: URL_TELEGRAM,
+    ctaClass:
+      'border border-sky-400/40 bg-sky-500/12 text-sky-200 shadow-[0_0_10px_rgba(56,189,248,0.16)] hover:border-sky-300/65 hover:bg-sky-500/20',
+  },
+  {
+    id: 'whatsapp',
+    title: { en: 'WhatsApp Channel', hi: 'WhatsApp चैनल' },
+    subtitle: { en: 'RR Tech Labs Updates', hi: 'RR Tech Labs अपडेट्स' },
+    ctaLabel: { en: 'Join ↗', hi: 'जॉइन ↗' },
+    url: URL_WHATSAPP_CHANNEL,
+    ctaClass:
+      'border border-emerald-400/40 bg-emerald-500/12 text-emerald-200 shadow-[0_0_10px_rgba(52,211,153,0.16)] hover:border-emerald-300/65 hover:bg-emerald-500/20',
+  },
+];
 
 export type AppSuiteIconKind =
   | 'jobready'
   | 'purepdf'
   | 'royalvault'
   | 'digitalseva'
+  | 'stylishfonts'
   | 'billbook'
   | 'royalludo'
   | 'astrovani'
@@ -43,7 +103,7 @@ export const APP_SUITE_LIST: AppSuiteItem[] = [
   },
   {
     id: 'purepdf-scanner',
-    name: 'PurePDF Scanner',
+    name: 'Pure PDF Scanner',
     subtitle: { en: 'Offline PDF & Scan', hi: 'ऑफलाइन PDF और स्कैनर' },
     status: 'live',
     statusLabel: { en: 'Live ↗', hi: 'लाइव ↗' },
@@ -70,6 +130,15 @@ export const APP_SUITE_LIST: AppSuiteItem[] = [
     statusLabel: { en: 'Live ↗', hi: 'लाइव ↗' },
     iconKind: 'digitalseva',
     url: URL_DIGITAL_SEVA,
+  },
+  {
+    id: 'stylish-fonts',
+    name: 'Stylish Fonts & Nicknames',
+    subtitle: { en: 'Fancy Text & Bio Studio', hi: 'फैंसी टेक्स्ट और बायो स्टूडियो' },
+    status: 'live',
+    statusLabel: { en: 'Live ↗', hi: 'लाइव ↗' },
+    iconKind: 'stylishfonts',
+    url: URL_STYLISH_FONTS,
   },
   {
     id: 'billbook-gst',
@@ -114,6 +183,8 @@ export const APP_SUITE_LIST: AppSuiteItem[] = [
   },
 ];
 
+export const LIVE_APP_COUNT = APP_SUITE_LIST.filter((app) => app.status === 'live').length;
+
 export interface FaqEntry {
   id: string;
   question: BilingualText;
@@ -128,8 +199,8 @@ export const FAQ_ITEMS: FaqEntry[] = [
       hi: 'बिना कीबोर्ड बदले WhatsApp, Instagram या गेम में स्टाइलिश फ़ॉन्ट कैसे पेस्ट करें?',
     },
     answer: {
-      en: 'Every style uses universal Unicode characters instead of custom keyboard fonts. Just type your name, tap Copy, and long-press Paste inside WhatsApp chats, Instagram bios, YouTube comments, Free Fire, or BGMI.',
-      hi: 'यहाँ सभी स्टाइल असली यूनिकोड अक्षरों से बनते हैं। बस अपना नाम लिखें, Copy दबाएं और बिना कोई अलग कीबोर्ड इंस्टॉल किए WhatsApp, Instagram बायो, YouTube या Free Fire / BGMI में सीधे Paste करें।',
+      en: 'Tap "Copy" beside any font or nickname, open WhatsApp, Instagram, Free Fire, or BGMI, long-press inside the text/name box, and tap "Paste" — no third-party keyboard install needed.',
+      hi: 'किसी भी फ़ॉन्ट या निकनेम के पास "Copy" दबाएं, WhatsApp, Instagram, Free Fire या BGMI खोलें, टेक्स्ट/नाम बॉक्स में लॉन्ग-प्रेस करें और "Paste" चुनें — किसी अलग कीबोर्ड की ज़रूरत नहीं।',
     },
   },
   {
@@ -139,8 +210,8 @@ export const FAQ_ITEMS: FaqEntry[] = [
       hi: 'क्या मेरे सेव किए गए फ़ॉन्ट और निकनेम ऑफलाइन सुरक्षित रहते हैं?',
     },
     answer: {
-      en: 'Yes. Unlimited free favorites are saved locally in your browser storage on this device, so you can copy, share on WhatsApp, or manage them anytime with zero login.',
-      hi: 'हाँ। आपके अनलिमिटेड पसंदीदा फ़ॉन्ट और निकनेम बिना किसी लॉगिन के आपके डिवाइस में सेव रहते हैं, जिन्हें आप कभी भी कॉपी या WhatsApp पर शेयर कर सकते हैं।',
+      en: 'Yes — saved fonts, favorites, and bio drafts remain in your phone\'s localStorage and work offline once loaded. Clearing browser site data removes them.',
+      hi: 'हाँ — सेव्ड फ़ॉन्ट, पसंदीदा और बायो ड्राफ्ट आपके फ़ोन के localStorage में रहते हैं और लोड होने के बाद ऑफलाइन काम करते हैं। ब्राउज़र साइट डेटा साफ करने से वे हट जाते हैं।',
     },
   },
   {
@@ -150,8 +221,8 @@ export const FAQ_ITEMS: FaqEntry[] = [
       hi: 'क्या मेरा लिखा हुआ टेक्स्ट या निकनेम किसी सर्वर पर भेजा जाता है?',
     },
     answer: {
-      en: 'Never. Stylish Fonts & Nicknames runs 100% offline on your device. Your typed text and saved favorites never leave your browser.',
-      hi: 'बिल्कुल नहीं। यह ऐप 100% ऑफलाइन आपके डिवाइस पर चलता है और आपका कोई भी टेक्स्ट या डेटा बाहर नहीं भेजा जाता।',
+      en: 'No — every Unicode style conversion happens instantaneously inside your browser on your device, and nothing you type is uploaded to any server.',
+      hi: 'नहीं — हर यूनिकोड स्टाइल रूपांतरण तुरंत आपके डिवाइस के ब्राउज़र में होता है, और आप जो लिखते हैं वह किसी भी सर्वर पर अपलोड नहीं होता।',
     },
   },
 ];
