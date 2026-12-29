@@ -9,6 +9,7 @@ import { RRHubSheet } from './components/RRHubSheet';
 import { PngBadgeModal } from './components/PngBadgeModal';
 import { ScrollCubeWave } from './components/ScrollCubeWave';
 import { NavDockIcon } from './components/NavDockIcons';
+import { SplashScreen } from './components/SplashScreen';
 import { useOnlineStatus } from './hooks/usePWAInstall';
 import {
   clampGlowIntensity,
@@ -17,6 +18,11 @@ import {
   readStoredGlowIntensity,
 } from './utils/glowSettings';
 import { computeRippleGeometry } from './utils/liquidRipple';
+import {
+  computeCardTilt,
+  DEFAULT_CARD_MAX_TILT_DEG,
+  DEFAULT_TILE_MAX_TILT_DEG,
+} from './utils/cardTilt';
 import type { BadgeExportItem, Language, MainTab, SavedFavoriteItem, ThemeSceneId } from './types';
 
 const THEME_SCENES_ORDER: ThemeSceneId[] = [
@@ -158,23 +164,48 @@ export default function App() {
     }
   }, [glowIntensity]);
 
-  // Delegated GPU-light mouse-tracking neon radial glow for all smoked glass cards
+  // Delegated GPU-light mouse-tracking neon radial glow + subtle 3D perspective tilt for smoked glass cards
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    const reducedMq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let rafId = 0;
     let lastEvent: PointerEvent | null = null;
+    let activeCard: HTMLElement | null = null;
+
+    const resetCardTilt = (card: HTMLElement | null) => {
+      if (!card) return;
+      card.style.setProperty('--rr-rx', '0deg');
+      card.style.setProperty('--rr-ry', '0deg');
+    };
 
     const flush = () => {
       rafId = 0;
       const ev = lastEvent;
-      if (!ev || !(ev.target instanceof Element)) return;
+      if (!ev || !(ev.target instanceof Element)) {
+        resetCardTilt(activeCard);
+        activeCard = null;
+        return;
+      }
       const card = ev.target.closest<HTMLElement>('.rr-glass-card, .rr-glass-tile');
+      if (card !== activeCard) {
+        resetCardTilt(activeCard);
+        activeCard = card;
+      }
       if (!card) return;
       const rect = card.getBoundingClientRect();
       const x = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
       const y = Math.max(0, Math.min(rect.height, ev.clientY - rect.top));
       card.style.setProperty('--rr-mx', `${x.toFixed(1)}px`);
       card.style.setProperty('--rr-my', `${y.toFixed(1)}px`);
+
+      if (!reducedMq?.matches) {
+        const maxTilt = card.classList.contains('rr-glass-tile')
+          ? DEFAULT_TILE_MAX_TILT_DEG
+          : DEFAULT_CARD_MAX_TILT_DEG;
+        const { rotateX, rotateY } = computeCardTilt(rect.width, rect.height, x, y, maxTilt);
+        card.style.setProperty('--rr-rx', `${rotateX}deg`);
+        card.style.setProperty('--rr-ry', `${rotateY}deg`);
+      }
     };
 
     const onPointerMove = (ev: PointerEvent) => {
@@ -185,9 +216,17 @@ export default function App() {
       }
     };
 
+    const onPointerLeaveWindow = () => {
+      resetCardTilt(activeCard);
+      activeCard = null;
+    };
+
     document.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('pointerleave', onPointerLeaveWindow, { passive: true });
     return () => {
       document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerleave', onPointerLeaveWindow);
+      resetCardTilt(activeCard);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
@@ -321,6 +360,9 @@ export default function App() {
       className="relative min-h-screen overflow-x-hidden"
       style={{ paddingBottom: 'calc(108px + env(safe-area-inset-bottom, 0px))' }}
     >
+      {/* Opening Pure AMOLED Black Splash Screen (~1.2s auto-dismiss, zero skip prompt) */}
+      <SplashScreen />
+
       {/* Lively 60fps Low-Battery 3D Canvas Background */}
       <Font3DCanvas key={scene} scene={scene} />
 

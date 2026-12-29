@@ -126,6 +126,21 @@
     0 0 calc(28px * var(--rr-glow-intensity, 1)) rgba(192, 132, 252, calc(0.1 * var(--rr-glow-intensity, 1)));
 }
 
+/* Subtle GPU-composited 3D perspective hover tilt on fine-pointer desktops */
+@media (hover: hover) and (pointer: fine) {
+  .rr-glass-card,
+  .rr-glass-tile {
+    transform: perspective(920px) rotateX(var(--rr-rx, 0deg)) rotateY(var(--rr-ry, 0deg));
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+  }
+
+  .rr-glass-card:hover,
+  .rr-glass-tile:hover {
+    transform: perspective(920px) rotateX(var(--rr-rx, 0deg)) rotateY(var(--rr-ry, 0deg)) translateZ(0);
+    transition: transform 90ms linear, box-shadow 220ms ease;
+  }
+}
+
 /* Unified Multi-Color Smoked-Glass Buttons, Chips & Action Tiles */
 .rr-glass-btn,
 main button:not(.rr-no-glass):not([role="switch"]):not([aria-label*="Close"]):not([data-testid="clear-search-btn"]):not(.rr-stepped-gradient-card),
@@ -683,7 +698,7 @@ button:not(:disabled):active,
 }
 
 .rr-font-card-enter {
-  animation: rrFontCardReveal 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: rrFontCardReveal 340ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   will-change: transform, opacity;
 }
 
@@ -706,5 +721,74 @@ button:not(:disabled):active,
     opacity: 1 !important;
     transform: none !important;
   }
+  .rr-glass-card,
+  .rr-glass-card:hover,
+  .rr-glass-tile,
+  .rr-glass-tile:hover {
+    transform: none !important;
+    transition: none !important;
+  }
 }
+
+/* Opening AMOLED Splash Screen styling */
+@keyframes rrSplashHaloPulse {
+  0%, 100% {
+    opacity: 0.56;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.82;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes rrSplashEmblemFloat {
+  0% {
+    opacity: 1;
+    transform: scale(0.94) translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.rr-splash-halo {
+  background: radial-gradient(
+    circle,
+    rgba(56, 189, 248, 0.42) 0%,
+    rgba(192, 132, 252, 0.36) 38%,
+    rgba(251, 146, 60, 0.24) 66%,
+    rgba(52, 211, 153, 0.16) 84%,
+    transparent 100%
+  );
+  animation: rrSplashHaloPulse 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.rr-splash-emblem {
+  animation: rrSplashEmblemFloat 360ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  mix-blend-mode: lighten;
+  will-change: transform;
+}
+
+.rr-splash-feature-card {
+  background-image:
+    linear-gradient(rgba(10, 10, 15, 0.88), rgba(10, 10, 15, 0.88)),
+    linear-gradient(135deg, rgba(56, 189, 248, 0.42), rgba(192, 132, 252, 0.38), rgba(251, 146, 60, 0.32), rgba(52, 211, 153, 0.38));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  border: 1px solid transparent;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-splash-halo,
+  .rr-splash-emblem {
+    animation: none !important;
+  }
+}
+
 

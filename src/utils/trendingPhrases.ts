@@ -4,43 +4,51 @@ export interface TrendingPhrasePreset {
   id: string;
   label: BilingualText;
   sampleText: string;
+  icon: string;
 }
 
 export const TRENDING_PHRASE_PRESETS: readonly TrendingPhrasePreset[] = [
   {
-    id: 'gamer-tag',
-    label: { en: 'Gamer Tag', hi: 'गेमर टैग' },
-    sampleText: 'PRO GAMER ⚡',
+    id: 'gamer',
+    label: { en: 'Gamer', hi: 'गेमर' },
+    sampleText: '꧁ PRO GAMER ⚡ ꧂',
+    icon: '🎮',
   },
   {
-    id: 'vip-bio',
-    label: { en: 'VIP Bio', hi: 'VIP बायो' },
-    sampleText: '♛ VIP BIO ♛',
-  },
-  {
-    id: 'instagram-crown',
-    label: { en: 'Instagram 👑', hi: 'इंस्टाग्राम 👑' },
-    sampleText: 'Instagram 👑',
+    id: 'instagram',
+    label: { en: 'Instagram', hi: 'इंस्टाग्राम' },
+    sampleText: '✨ Instagram Bio 👑',
+    icon: '👑',
   },
   {
     id: 'cyberpunk',
-    label: { en: 'Cyberpunk ⚡', hi: 'साइबरपंक ⚡' },
-    sampleText: 'Cyberpunk ⚡',
+    label: { en: 'Cyberpunk', hi: 'साइबरपंक' },
+    sampleText: '◈ Cyberpunk ⚡',
+    icon: '⚡',
   },
   {
-    id: 'status-sparkle',
-    label: { en: 'Status ✨', hi: 'स्टेटस ✨' },
+    id: 'vip',
+    label: { en: 'VIP', hi: 'VIP' },
+    sampleText: '♛ VIP ROYAL ♛',
+    icon: '♛',
+  },
+  {
+    id: 'status',
+    label: { en: 'Status', hi: 'स्टेटस' },
     sampleText: 'Status ✨',
+    icon: '✨',
   },
   {
-    id: 'attitude-fire',
-    label: { en: 'Attitude 🔥', hi: 'एटीट्यूड 🔥' },
+    id: 'attitude',
+    label: { en: 'Attitude', hi: 'एटीट्यूड' },
     sampleText: 'Attitude 🔥',
+    icon: '🔥',
   },
   {
     id: 'royal-king',
-    label: { en: 'Royal King ♛', hi: 'रॉयल किंग ♛' },
+    label: { en: 'Royal King', hi: 'रॉयल किंग' },
     sampleText: 'Royal King ♛',
+    icon: '🏆',
   },
 ];
 

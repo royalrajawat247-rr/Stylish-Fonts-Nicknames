@@ -191,15 +191,15 @@ export const FontsTab: React.FC<FontsTabProps> = ({
             </span>
           </div>
 
-        {/* Quick-Access Trending Phrases Pill Bar */}
+        {/* Quick-Access Trending Text Preset Chips */}
         <div
           data-testid="trending-phrases-bar"
           role="group"
-          aria-label={lang === 'en' ? 'Quick trending phrases' : 'ट्रेंडिंग वाक्यांश चुनें'}
+          aria-label={lang === 'en' ? 'Quick trending text presets' : 'ट्रेंडिंग टेक्स्ट प्रीसेट चुनें'}
           className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5"
         >
           <span className="shrink-0 text-[11px] font-bold text-slate-500 dark:text-slate-400">
-            {lang === 'en' ? 'Trending:' : 'ट्रेंडिंग:'}
+            {lang === 'en' ? 'Presets:' : 'प्रीसेट:'}
           </span>
           {TRENDING_PHRASE_PRESETS.map((preset) => {
             const sample = applyTrendingPhrase(preset.sampleText);
@@ -212,20 +212,21 @@ export const FontsTab: React.FC<FontsTabProps> = ({
                 aria-pressed={active}
                 title={
                   lang === 'en'
-                    ? `Insert "${sample}"`
-                    : `"${sample}" डालें`
+                    ? `Apply "${sample}"`
+                    : `"${sample}" लागू करें`
                 }
                 onClick={() => {
                   onFeedback();
                   onChangeText(sample);
                 }}
-                className={`inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-[11px] font-bold whitespace-nowrap transition-all active:scale-95 ${
+                className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-bold whitespace-nowrap transition-all active:scale-95 ${
                   active
                     ? 'border-orange-500 bg-orange-600 text-white shadow-sm'
                     : 'border-purple-400/35 bg-white/75 text-slate-800 hover:border-orange-500 hover:bg-orange-500/10 dark:border-white/15 dark:bg-black/45 dark:text-slate-100'
                 }`}
               >
-                {preset.label[lang]}
+                <span aria-hidden="true">{preset.icon}</span>
+                <span>{preset.label[lang]}</span>
               </button>
             );
           })}

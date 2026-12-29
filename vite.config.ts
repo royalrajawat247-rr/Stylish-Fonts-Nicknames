@@ -13,10 +13,10 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+        includeAssets: ['favicon.png', 'splash-emblem.png', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'Stylish Fonts & Nickname Generator',
+          name: 'Stylish Fonts & Nicknames',
           short_name: 'FontGen',
           description: '100% offline stylish text, fancy Unicode fonts, Instagram bio fonts, and gamer nickname symbols generator by RR Tech Labs.',
           theme_color: '#000000',
@@ -46,7 +46,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          cacheId: 'sf-v13-20261217',
+          cacheId: 'sf-v14-20261229',
           cleanupOutdatedCaches: true,
           skipWaiting: true,
           clientsClaim: true,
@@ -61,7 +61,7 @@ export default defineConfig(() => {
                   url.pathname.endsWith('/index.html')),
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'sf-html-v13-20261217',
+                cacheName: 'sf-html-v14-20261229',
                 networkTimeoutSeconds: 3,
                 cacheableResponse: {
                   statuses: [200],

@@ -4,19 +4,16 @@ import { TRENDING_PHRASE_PRESETS, applyTrendingPhrase } from './trendingPhrases.
 import { generateStyledFonts } from './unicodeFonts.ts';
 
 describe('trendingPhrases', () => {
-  it('provides required trending phrases including Gamer Tag, VIP Bio, Instagram 👑, Cyberpunk ⚡, and Status ✨', () => {
+  it('provides required quick-selection preset chips Gamer, Instagram, Cyberpunk, and VIP first', () => {
     const labels = TRENDING_PHRASE_PRESETS.map((p) => p.label.en);
-    assert.ok(labels.includes('Gamer Tag'));
-    assert.ok(labels.includes('VIP Bio'));
-    assert.ok(labels.includes('Instagram 👑'));
-    assert.ok(labels.includes('Cyberpunk ⚡'));
-    assert.ok(labels.includes('Status ✨'));
+    assert.deepEqual(labels.slice(0, 4), ['Gamer', 'Instagram', 'Cyberpunk', 'VIP']);
   });
 
   it('provides non-empty bilingual labels and valid sample text that generates all 67 Unicode styles', () => {
     for (const preset of TRENDING_PHRASE_PRESETS) {
       assert.ok(preset.label.en.trim().length > 0);
       assert.ok(preset.label.hi.trim().length > 0);
+      assert.ok(preset.icon.trim().length > 0);
       const inserted = applyTrendingPhrase(preset.sampleText);
       assert.ok(inserted.length > 0);
       const styles = generateStyledFonts(inserted, 'all');
