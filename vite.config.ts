@@ -13,7 +13,14 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.png', 'splash-emblem.png', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+        includeAssets: [
+          'favicon.png',
+          'icons/fontgen-futuristic-v4-192.png',
+          'icons/fontgen-futuristic-v4-512.png',
+          'icons/fontgen-futuristic-v4-maskable-512.png',
+          'icons/fontgen-futuristic-v4-apple-180.png',
+          'icons/fontgen-futuristic-v4-splash.png',
+        ],
         manifest: {
           id: '/',
           name: 'Stylish Fonts & Nicknames',
@@ -26,19 +33,19 @@ export default defineConfig(() => {
           scope: '/',
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: '/icons/fontgen-futuristic-v4-192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: '/icons/fontgen-futuristic-v4-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: '/icons/fontgen-futuristic-v4-maskable-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -46,7 +53,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          cacheId: 'sf-v14-20261229',
+          cacheId: 'fontgen-cache-v4',
           cleanupOutdatedCaches: true,
           skipWaiting: true,
           clientsClaim: true,
@@ -61,7 +68,7 @@ export default defineConfig(() => {
                   url.pathname.endsWith('/index.html')),
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'sf-html-v14-20261229',
+                cacheName: 'fontgen-html-v4',
                 networkTimeoutSeconds: 3,
                 cacheableResponse: {
                   statuses: [200],

@@ -1,6 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Bookmark, ImageDown } from 'lucide-react';
+import { Bookmark, ImageDown, Sparkles } from 'lucide-react';
 import { CURATED_CLAN_TAGS, generateNicknames } from '../utils/nicknameGenerator';
+import {
+  GAMER_DECORATOR_PRESETS,
+  wrapWithGamerDecorator,
+} from '../utils/gamerDecorator';
 import type { BadgeExportItem, Language, NicknameCategory, SavedFavoriteItem } from '../types';
 import { QuickEmojiBar } from './QuickEmojiBar';
 import { CopyActionButton } from './CopyActionButton';
@@ -28,7 +32,16 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
 }) => {
   const [category, setCategory] = useState<NicknameCategory>('all');
   const [clanTag, setClanTag] = useState<string>('');
+  const [selectedDecoratorId, setSelectedDecoratorId] = useState<string>('wings');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [decoratedId, setDecoratedId] = useState<string | null>(null);
+
+  const activePreset = useMemo(
+    () =>
+      GAMER_DECORATOR_PRESETS.find((p) => p.id === selectedDecoratorId) ||
+      GAMER_DECORATOR_PRESETS[0],
+    [selectedDecoratorId]
+  );
 
   const nicknames = useMemo(
     () => generateNicknames(name, category, clanTag),
@@ -138,6 +151,50 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
           })}
         </div>
 
+        {/* Quick Gamer Decorator Bar */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              <Sparkles className="h-3 w-3 text-cyan-400" />
+              {lang === 'en' ? 'Quick Gamer Decorator:' : 'क्विक गेमर डेकोरेटर:'}
+            </span>
+            <span className="text-[10px] text-slate-400 dark:text-slate-500">
+              {lang === 'en' ? 'Tap to wrap name or cards' : 'नाम या कार्ड्स को रैप करें'}
+            </span>
+          </div>
+          <div
+            data-testid="gamer-decorator-bar"
+            className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5"
+          >
+            {GAMER_DECORATOR_PRESETS.map((preset) => {
+              const active = selectedDecoratorId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  data-testid={`decorator-chip-${preset.id}`}
+                  onClick={() => {
+                    onFeedback();
+                    setSelectedDecoratorId(preset.id);
+                    if (name.trim()) {
+                      const wrapped = wrapWithGamerDecorator(name, preset.left, preset.right);
+                      onChangeName(wrapped);
+                    }
+                  }}
+                  title={`${preset.name[lang]}: ${preset.badge}`}
+                  className={`h-8 shrink-0 rounded-lg border px-2.5 text-xs font-bold whitespace-nowrap transition-all ${
+                    active
+                      ? 'border-cyan-400 bg-cyan-500/20 text-cyan-300 shadow-[0_0_12px_rgba(56,189,248,0.35)]'
+                      : 'border-slate-200 bg-white/65 text-slate-700 hover:border-cyan-400/60 dark:border-white/15 dark:bg-black/40 dark:text-slate-300'
+                  }`}
+                >
+                  <span className="font-mono">{preset.badge}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Category Filter Pills (Interactive Filter Buttons) */}
         <div
           className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pt-0.5"
@@ -177,6 +234,7 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
         {nicknames.map((item) => {
           const isSaved = savedSet.has(item.output);
           const justCopied = copiedId === item.id;
+          const justDecorated = decoratedId === item.id;
           return (
             <div
               key={item.id}
@@ -197,6 +255,36 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
               </div>
 
               <div className="flex shrink-0 items-center gap-1.5">
+                {/* 1-Click Gamer Decorator Button */}
+                <button
+                  type="button"
+                  data-testid={`decorate-nick-${item.id}`}
+                  onClick={() => {
+                    onFeedback();
+                    const decorated = wrapWithGamerDecorator(
+                      item.output,
+                      activePreset.left,
+                      activePreset.right
+                    );
+                    onCopyText(decorated, `${item.templateName} (${activePreset.badge})`);
+                    setDecoratedId(item.id);
+                    window.setTimeout(() => {
+                      setDecoratedId((prev) => (prev === item.id ? null : prev));
+                    }, 1500);
+                  }}
+                  aria-label={`${lang === 'en' ? 'Wrap with' : 'रैप करें'} ${activePreset.badge} & ${lang === 'en' ? 'copy' : 'कॉपी'}`}
+                  title={`${lang === 'en' ? 'Wrap with' : 'रैप करें'} ${activePreset.badge} & ${lang === 'en' ? 'Copy' : 'कॉपी'}`}
+                  className={`inline-flex h-10 items-center gap-1 rounded-lg border px-2.5 text-xs font-bold transition-all ${
+                    justDecorated
+                      ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200 shadow-[0_0_10px_rgba(56,189,248,0.4)]'
+                      : 'border-slate-200 bg-white/75 text-slate-700 hover:border-cyan-400 hover:text-cyan-600 dark:border-white/10 dark:bg-zinc-900 dark:text-cyan-300 dark:hover:bg-cyan-500/10'
+                  }`}
+                >
+                  <Sparkles width={13} height={13} className={`h-3.5 w-3.5 ${justDecorated ? 'animate-spin' : ''}`} />
+                  <span className="hidden font-mono text-[11px] sm:inline">{activePreset.badge}</span>
+                  <span className="sm:hidden">{activePreset.id === 'wings' ? '꧁༺ ༻꧂' : activePreset.badge}</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => {
