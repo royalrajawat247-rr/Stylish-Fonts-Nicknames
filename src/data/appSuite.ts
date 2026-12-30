@@ -37,7 +37,7 @@ export interface SocialChannelItem {
 }
 
 export const LIVE_APP_PILL_CLASS =
-  'inline-flex h-7 shrink-0 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/12 px-2.5 text-[11px] font-bold text-emerald-200 shadow-[0_0_10px_rgba(52,211,153,0.16)] transition-colors hover:border-emerald-300/65 hover:bg-emerald-500/20';
+  'rr-theme-live-pill inline-flex h-7 shrink-0 items-center justify-center rounded-full px-2.5 text-[11px] font-bold text-white transition-all hover:brightness-110 active:scale-95';
 
 export const OFFICIAL_SOCIAL_CHANNELS: SocialChannelItem[] = [
   {

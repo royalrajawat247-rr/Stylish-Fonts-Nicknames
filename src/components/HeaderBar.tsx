@@ -64,11 +64,11 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           <div className="min-w-0">
             <h1
               style={{ letterSpacing: '-0.015em' }}
-              className="font-display rr-theme-gradient-text whitespace-nowrap text-[13px] font-extrabold leading-tight sm:text-sm"
+              className="font-display rr-theme-gradient-text truncate text-[12.5px] font-extrabold leading-tight sm:text-sm"
             >
-              {lang === 'en' ? 'Stylish Fonts & Nicknames' : 'स्टाइलिश फ़ॉन्ट्स व निकनेम'}
+              {lang === 'en' ? 'Stylish Fonts & Nickname Generator' : 'स्टाइलिश फ़ॉन्ट्स व निकनेम जनरेटर'}
             </h1>
-            <p className="whitespace-nowrap text-[11px] font-semibold leading-tight text-amber-400">
+            <p className="truncate text-[11px] font-semibold leading-tight text-amber-400">
               {lang === 'en' ? 'by RR Tech Labs' : 'RR Tech Labs द्वारा'}
             </p>
           </div>

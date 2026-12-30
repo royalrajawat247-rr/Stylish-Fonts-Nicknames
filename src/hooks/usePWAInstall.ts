@@ -31,7 +31,6 @@ export function usePWAInstall() {
     checkGlobalPrompt();
 
     const handleBeforeInstallPrompt = (e: Event) => {
-      e.preventDefault();
       const promptEvent = e as BeforeInstallPromptEvent;
       (window as unknown as { __rrDeferredPrompt?: BeforeInstallPromptEvent }).__rrDeferredPrompt = promptEvent;
       setDeferredPrompt(promptEvent);

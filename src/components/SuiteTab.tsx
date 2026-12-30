@@ -163,7 +163,51 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
           {lang === 'en' ? 'App Controls' : 'ऐप कंट्रोल्स'}
         </h2>
 
-        {/* 1. App Language (EN / हिंदी) */}
+        {/* 1. Compact Haptic Feedback Toggle */}
+        <div
+          data-testid="settings-section-haptic"
+          className="flex min-h-[44px] items-center justify-between gap-2.5 rounded-xl border border-white/12 bg-black/45 px-2.5 py-2"
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-amber-400/40 bg-black shadow-[0_0_12px_rgba(251,146,60,0.22)]">
+              <img
+                src="/icons/haptic-3d.png"
+                alt="Haptic Feedback"
+                width={36}
+                height={36}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover select-none"
+              />
+            </span>
+            <div className="min-w-0">
+              <div className="truncate text-[12.5px] font-bold text-slate-100">
+                {lang === 'en' ? 'Haptic Feedback' : 'हैप्टिक वाइब्रेशन'}
+              </div>
+              <div className="truncate text-[10.5px] sm:text-[11px] text-slate-400">
+                {lang === 'en' ? 'Subtle tap vibration on copy' : 'कॉपी करने पर हल्का वाइब्रेशन'}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={hapticEnabled}
+            aria-label={lang === 'en' ? 'Toggle Haptic Feedback' : 'हैप्टिक फीडबैक बदलें'}
+            onClick={onToggleHaptic}
+            className={`relative h-5 w-10 shrink-0 rounded-full transition-colors ${
+              hapticEnabled ? 'bg-orange-600' : 'bg-zinc-700'
+            }`}
+          >
+            <span
+              className={`block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
+                hapticEnabled ? 'translate-x-[22px]' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+
+        {/* 2. App Language (Synced Sliding EN / हिंदी switch) */}
         <div
           data-testid="settings-section-language"
           className="flex min-h-[44px] items-center justify-between gap-2.5 rounded-xl border border-white/15 bg-black/45 px-2.5 py-2"
@@ -224,7 +268,7 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
           </button>
         </div>
 
-        {/* 2. Share on WhatsApp */}
+        {/* 3. Share on WhatsApp */}
         {(() => {
           const APP_URL = "https://" + "stylish-fonts-nicknames" + ".web.app/";
           const shareText =
@@ -286,7 +330,7 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
           );
         })()}
 
-        {/* 3. 1-Tap Install */}
+        {/* 4. 1-Tap Install */}
         <button
           type="button"
           data-testid="pwa-install-btn"
@@ -318,12 +362,10 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
             </span>
             <div className="min-w-0">
               <div className="truncate text-[12.5px] font-extrabold text-white">
-                {isInstalled ? (lang === 'en' ? 'App Installed' : 'ऐप इंस्टॉल है') : (lang === 'en' ? '1-Tap Install' : '1-टैप ऐप इंस्टॉल')}
+                {lang === 'en' ? '1-Tap Install' : '1-टैप ऐप इंस्टॉल'}
               </div>
               <div className="truncate text-[10.5px] sm:text-[11px] text-slate-300">
-                {isInstalled
-                  ? (lang === 'en' ? 'Running in standalone offline mode' : 'ऑफ़लाइन मोड में चल रहा है')
-                  : (lang === 'en' ? 'Install app for instant offline access' : 'ऑफलाइन चलाने के लिए इंस्टॉल करें')}
+                {lang === 'en' ? 'Install app for instant offline access' : 'ऑफलाइन चलाने के लिए इंस्टॉल करें'}
               </div>
             </div>
           </div>
@@ -331,47 +373,6 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
             {isInstalled ? (lang === 'en' ? 'Installed' : 'इंस्टॉल्ड') : (lang === 'en' ? 'Install' : 'इंस्टॉल')}
           </span>
         </button>
-
-        {/* Compact Haptic Feedback Toggle */}
-        <div className="flex min-h-[40px] items-center justify-between gap-2.5 rounded-xl border border-white/12 bg-black/40 px-2.5 py-1.5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-amber-400/40 bg-black shadow-[0_0_12px_rgba(251,146,60,0.22)]">
-              <img
-                src="/icons/haptic-3d.png"
-                alt="Haptic Feedback"
-                width={36}
-                height={36}
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover select-none"
-              />
-            </span>
-            <div className="min-w-0">
-              <div className="truncate text-[12px] font-bold text-slate-100">
-                {lang === 'en' ? 'Haptic Feedback' : 'हैप्टिक वाइब्रेशन'}
-              </div>
-              <div className="truncate text-[10.5px] text-slate-400">
-                {lang === 'en' ? 'Subtle tap vibration on copy' : 'कॉपी करने पर हल्का वाइब्रेशन'}
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={hapticEnabled}
-            aria-label={lang === 'en' ? 'Toggle Haptic Feedback' : 'हैप्टिक फीडबैक बदलें'}
-            onClick={onToggleHaptic}
-            className={`relative h-5 w-10 shrink-0 rounded-full transition-colors ${
-              hapticEnabled ? 'bg-orange-600' : 'bg-zinc-700'
-            }`}
-          >
-            <span
-              className={`block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
-                hapticEnabled ? 'translate-x-[22px]' : 'translate-x-1'
-              }`}
-            />
-          </button>
-        </div>
 
         {/* Compact Neon Glow Intensity Slider */}
         <div
@@ -451,10 +452,19 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
         </div>
       </section>
 
+      {/* Section 3.5: Legal, Trust & Company Disclosure Hub */}
+      <LegalDisclosureHub
+        lang={lang}
+        favoritesCount={favoritesCount}
+        onClearFavorites={onClearFavorites}
+        onOpenTicketDesk={() => setTicketModalOpen(true)}
+        onFeedback={onFeedback}
+      />
+
       {/* Section 4: Official Social Channels */}
       <OfficialSocialChannelsCard lang={lang} variant="settings" onFeedback={onFeedback} />
 
-      {/* Section 5: RR Tech Labs App Suite (Crisp 38px Realistic 3D Logos) */}
+      {/* Section 5: RR Tech Labs App Suite (Crisp 44x44 Realistic 3D Logos) */}
       <section
         data-testid="settings-section-app-suite"
         className="rr-glass-card rounded-2xl p-2.5 sm:p-3 space-y-2"
@@ -472,7 +482,7 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
         </div>
 
         <div data-testid="settings-appsuite-list" className="flex flex-col gap-2">
-          {APP_SUITE_LIST.map((app) => {
+          {APP_SUITE_LIST.filter((app) => app.id !== 'stylish-fonts').map((app) => {
             const isLive = app.status === 'live';
             return (
               <div
@@ -480,7 +490,7 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
                 className="flex w-full items-center justify-between gap-2.5 rounded-xl border border-white/15 bg-black/45 px-2.5 py-2"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <AppSuiteIcon item={app} size="md" />
+                  <AppSuiteIcon item={app} size="lg" />
                   <div className="min-w-0">
                     <div className="truncate text-[12.5px] font-bold text-white">
                       {app.name}
@@ -615,15 +625,6 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
           </button>
         </div>
       </section>
-
-      {/* Section 7: Legal, Trust & Company Disclosure Hub (Right Below Support) */}
-      <LegalDisclosureHub
-        lang={lang}
-        favoritesCount={favoritesCount}
-        onClearFavorites={onClearFavorites}
-        onOpenTicketDesk={() => setTicketModalOpen(true)}
-        onFeedback={onFeedback}
-      />
 
       {/* In-App Dark Smoked-Glass Issue Report Modal */}
       <IssueReportModal

@@ -109,7 +109,7 @@ export const RRHubSheet: React.FC<RRHubSheetProps> = ({
               data-testid="hub-appsuite-list"
               className="mt-2 flex flex-col gap-2"
             >
-              {APP_SUITE_LIST.map((app) => {
+              {APP_SUITE_LIST.filter((app) => app.id !== 'stylish-fonts').map((app) => {
                 const isLive = app.status === 'live';
                 return (
                   <div

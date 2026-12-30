@@ -54,7 +54,6 @@
     <script>
       window.__rrDeferredPrompt = null;
       window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
         window.__rrDeferredPrompt = e;
         window.dispatchEvent(new Event("rr-pwa-prompt-ready"));
       });

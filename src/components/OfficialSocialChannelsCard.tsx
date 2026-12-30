@@ -48,21 +48,20 @@ export const OfficialSocialChannelsCard: React.FC<OfficialSocialChannelsCardProp
       {/* Three Identical Sleek Rows (Dark AMOLED Inner Cards, Valid Sibling External Anchors) */}
       <div data-testid={listTestId} className="flex flex-col gap-2">
         {OFFICIAL_SOCIAL_CHANNELS.map((social) => (
-          <div
+          <a
             key={social.id}
-            className="flex min-h-[56px] w-full items-center justify-between gap-2.5 rounded-xl border border-white/[0.08] bg-[#07090F]/95 px-2.5 sm:px-3 py-2.5 transition-colors hover:border-white/[0.16] hover:bg-[#0B0F1A]"
+            href={social.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid={`${rowTestPrefix}${social.id}`}
+            aria-label={`${social.ctaLabel[lang].replace(' ↗', '')} ${social.title[lang]}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onFeedback?.();
+            }}
+            className="flex min-h-[56px] w-full items-center justify-between gap-2.5 rounded-xl border border-white/[0.08] bg-[#07090F]/95 px-2.5 sm:px-3 py-2.5 transition-colors hover:border-white/[0.16] hover:bg-[#0B0F1A] focus:outline-none"
           >
-            <a
-              href={social.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid={`${rowTestPrefix}${social.id}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                onFeedback?.();
-              }}
-              className="flex min-w-0 flex-1 items-center gap-2.5 focus:outline-none"
-            >
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
               <SocialChannelIcon kind={social.id} />
               <div className="min-w-0">
                 <div className="truncate text-[12.5px] font-bold leading-tight text-white">
@@ -72,23 +71,15 @@ export const OfficialSocialChannelsCard: React.FC<OfficialSocialChannelsCardProp
                   {social.subtitle[lang]}
                 </div>
               </div>
-            </a>
+            </div>
 
-            <a
-              href={social.url}
-              target="_blank"
-              rel="noopener noreferrer"
+            <span
               data-testid={`${rowTestPrefix}${social.id}-cta`}
-              aria-label={`${social.ctaLabel[lang].replace(' ↗', '')} ${social.title[lang]}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                onFeedback?.();
-              }}
               className={`inline-flex h-7 shrink-0 items-center justify-center rounded-full px-2.5 text-[11px] font-bold whitespace-nowrap transition-colors ${social.ctaClass}`}
             >
               {social.ctaLabel[lang]}
-            </a>
-          </div>
+            </span>
+          </a>
         ))}
       </div>
     </section>

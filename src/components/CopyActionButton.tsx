@@ -2,11 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import type { Language } from '../types';
 
-interface RippleWave {
+interface NeonParticle {
   id: number;
-  x: number;
-  y: number;
-  size: number;
+  dx: number;
+  dy: number;
+  color: string;
+  delay: number;
 }
 
 interface CopyActionButtonProps {
@@ -24,39 +25,31 @@ export const CopyActionButton: React.FC<CopyActionButtonProps> = ({
   testId,
   onCopy,
 }) => {
-  const [ripples, setRipples] = useState<RippleWave[]>([]);
-  const [popPulse, setPopPulse] = useState(0);
+  const [particles, setParticles] = useState<NeonParticle[]>([]);
   const nextIdRef = useRef(1);
-  const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
-    return () => {
-      for (const timer of timersRef.current) {
-        window.clearTimeout(timer);
+    if (copied) {
+      const colors = ['#38BDF8', '#C084FC', '#FB923C', '#34D399', '#10B981'];
+      const newParticles: NeonParticle[] = [];
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 12) * Math.PI * 2 + (Math.random() * 0.4 - 0.2);
+        const dist = 22 + Math.random() * 32;
+        newParticles.push({
+          id: nextIdRef.current++,
+          dx: Math.cos(angle) * dist,
+          dy: Math.sin(angle) * dist,
+          color: colors[i % colors.length],
+          delay: i * 12,
+        });
       }
-      timersRef.current = [];
-    };
-  }, []);
+      setParticles(newParticles);
+      const timer = window.setTimeout(() => setParticles([]), 700);
+      return () => window.clearTimeout(timer);
+    }
+  }, [copied]);
 
-  const triggerMicroInteraction = (event: React.MouseEvent<HTMLButtonElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const isKeyboard = event.clientX === 0 && event.clientY === 0;
-    const x = isKeyboard ? rect.width / 2 : event.clientX - rect.left;
-    const y = isKeyboard ? rect.height / 2 : event.clientY - rect.top;
-    const size = Math.max(rect.width, rect.height) * 1.45;
-    const id = nextIdRef.current++;
-
-    setRipples((prev) => [...prev.slice(-2), { id, x, y, size }]);
-    setPopPulse(id);
-
-    const rippleTimer = window.setTimeout(() => {
-      setRipples((prev) => prev.filter((wave) => wave.id !== id));
-    }, 520);
-    const popTimer = window.setTimeout(() => {
-      setPopPulse((curr) => (curr === id ? 0 : curr));
-    }, 340);
-    timersRef.current.push(rippleTimer, popTimer);
-
+  const triggerMicroInteraction = (_event: React.MouseEvent<HTMLButtonElement>) => {
     onCopy();
   };
 
@@ -65,24 +58,37 @@ export const CopyActionButton: React.FC<CopyActionButtonProps> = ({
       type="button"
       data-testid={testId}
       data-copied={copied ? 'true' : 'false'}
-      data-ripple-active={ripples.length > 0 ? 'true' : 'false'}
-      data-pop-active={popPulse > 0 ? 'true' : 'false'}
       onClick={triggerMicroInteraction}
       aria-label={ariaLabel}
-      className={`rr-copy-btn relative inline-flex h-10 min-w-[72px] shrink-0 items-center justify-center gap-1 overflow-hidden rounded-lg px-2.5 text-xs font-bold text-white shadow-sm ${
+      className={`rr-copy-btn relative inline-flex h-10 min-w-[72px] shrink-0 items-center justify-center gap-1 overflow-visible rounded-lg px-2.5 text-xs font-bold text-white shadow-sm transition-all active:scale-[0.95] ${
         copied
-          ? 'bg-gradient-to-r from-emerald-600 to-teal-500 shadow-[0_0_14px_rgba(16,185,129,0.45)]'
+          ? 'bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 shadow-[0_0_20px_rgba(52,211,153,0.65)]'
           : 'bg-orange-600 hover:bg-orange-500'
-      } ${popPulse > 0 ? 'rr-copy-btn-pop' : ''}`}
+      }`}
     >
-      <span
-        className={`relative z-[1] inline-flex items-center gap-1 whitespace-nowrap ${
-          copied ? 'rr-copy-check-pop' : ''
-        }`}
-      >
+      {/* Dynamic Neon Particle Burst */}
+      {copied &&
+        particles.map((p) => (
+          <span
+            key={p.id}
+            aria-hidden="true"
+            className="absolute left-1/2 top-1/2 h-2 w-2 rounded-full pointer-events-none z-20 animate-neon-burst"
+            style={
+              {
+                '--tw-dx': `${p.dx}px`,
+                '--tw-dy': `${p.dy}px`,
+                backgroundColor: p.color,
+                boxShadow: `0 0 10px ${p.color}`,
+                animationDelay: `${p.delay}ms`,
+              } as React.CSSProperties
+            }
+          />
+        ))}
+
+      <span className="relative z-[1] inline-flex items-center gap-1 whitespace-nowrap">
         {copied ? (
           <>
-            <Check width={14} height={14} className="h-3.5 w-3.5" />
+            <Check width={14} height={14} className="h-3.5 w-3.5 animate-bounce text-white" />
             <span>{lang === 'en' ? 'Copied' : 'कॉपी'}</span>
           </>
         ) : (

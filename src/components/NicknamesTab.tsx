@@ -7,6 +7,7 @@ import {
 } from '../utils/gamerDecorator';
 import type { BadgeExportItem, Language, NicknameCategory, SavedFavoriteItem } from '../types';
 import { QuickEmojiBar } from './QuickEmojiBar';
+import { GamerSymbolPalette } from './GamerSymbolPalette';
 import { CopyActionButton } from './CopyActionButton';
 
 interface NicknamesTabProps {
@@ -150,6 +151,14 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
             );
           })}
         </div>
+
+        {/* Elite Gamer & Decorative Symbol Palette */}
+        <GamerSymbolPalette
+          lang={lang}
+          name={name}
+          onChangeName={onChangeName}
+          onFeedback={onFeedback}
+        />
 
         {/* Quick Gamer Decorator Bar */}
         <div className="space-y-1.5">
