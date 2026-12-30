@@ -18,7 +18,7 @@
     />
     <meta name="robots" content="index, follow" />
     <meta name="author" content="RR Tech Labs" />
-    <link rel="canonical" href="https://web.app" />
+    <link rel="canonical" href="https://stylish-fonts-nicknames.web.app/" />
 
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="Stylish Fonts &amp; Nickname Generator • by RR Tech Labs" />
@@ -27,7 +27,7 @@
       content="Generate 67+ stylish Unicode fonts, Instagram bio text, and FF / BGMI gamer nicknames with symbols 100% offline."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://web.app" />
+    <meta property="og:url" content="https://stylish-fonts-nicknames.web.app/" />
     <meta property="og:site_name" content="Stylish Fonts &amp; Nickname Generator • RR Tech Labs" />
 
     <!-- Twitter Card Meta Tags -->
@@ -44,11 +44,25 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="FontGen" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/icons/fontgen-futuristic-v4-apple-180.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icons/fontgen-futuristic-v4-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest?v=5" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/fontgen-futuristic-v5-apple-180.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/fontgen-futuristic-v5-192.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
-    <link rel="preload" as="image" href="/icons/fontgen-futuristic-v4-splash.png" />
+    <link rel="preload" as="image" href="/icons/fontgen-futuristic-v5-splash.png" />
+
+    <!-- beforeinstallprompt capture before any bundle loads -->
+    <script>
+      window.__rrDeferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        window.__rrDeferredPrompt = e;
+        window.dispatchEvent(new Event("rr-pwa-prompt-ready"));
+      });
+      window.addEventListener("appinstalled", () => {
+        window.__rrDeferredPrompt = null;
+        window.dispatchEvent(new Event("rr-pwa-installed"));
+      });
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -63,7 +77,7 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "Stylish Fonts & Nickname Generator",
-        "url": "https://web.app",
+        "url": "https://stylish-fonts-nicknames.web.app/",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "All",
         "browserRequirements": "Requires JavaScript. Works 100% offline.",
@@ -87,5 +101,14 @@
   <body class="bg-black text-slate-100 antialiased selection:bg-orange-500/30">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch((err) => {
+            console.error('SW registration failed:', err);
+          });
+        });
+      }
+    </script>
   </body>
 </html>

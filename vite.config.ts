@@ -13,47 +13,17 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
+        manifest: false,
         includeAssets: [
           'favicon.png',
-          'icons/fontgen-futuristic-v4-192.png',
-          'icons/fontgen-futuristic-v4-512.png',
-          'icons/fontgen-futuristic-v4-maskable-512.png',
-          'icons/fontgen-futuristic-v4-apple-180.png',
-          'icons/fontgen-futuristic-v4-splash.png',
+          'icons/fontgen-futuristic-v5-192.png',
+          'icons/fontgen-futuristic-v5-512.png',
+          'icons/fontgen-futuristic-v5-maskable-512.png',
+          'icons/fontgen-futuristic-v5-apple-180.png',
+          'icons/fontgen-futuristic-v5-splash.png',
         ],
-        manifest: {
-          id: '/',
-          name: 'Stylish Fonts & Nicknames',
-          short_name: 'FontGen',
-          description: '100% offline stylish text, fancy Unicode fonts, Instagram bio fonts, and gamer nickname symbols generator by RR Tech Labs.',
-          theme_color: '#000000',
-          background_color: '#000000',
-          display: 'standalone',
-          start_url: '/',
-          scope: '/',
-          icons: [
-            {
-              src: '/icons/fontgen-futuristic-v4-192.png',
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/icons/fontgen-futuristic-v4-512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/icons/fontgen-futuristic-v4-maskable-512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
-          ],
-        },
         workbox: {
-          cacheId: 'fontgen-cache-v4',
+          cacheId: 'fontgen-webapk-v5',
           cleanupOutdatedCaches: true,
           skipWaiting: true,
           clientsClaim: true,
@@ -68,7 +38,7 @@ export default defineConfig(() => {
                   url.pathname.endsWith('/index.html')),
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'fontgen-html-v4',
+                cacheName: 'fontgen-html-v5',
                 networkTimeoutSeconds: 3,
                 cacheableResponse: {
                   statuses: [200],

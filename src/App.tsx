@@ -10,6 +10,7 @@ import { PngBadgeModal } from './components/PngBadgeModal';
 import { ScrollCubeWave } from './components/ScrollCubeWave';
 import { NavDockIcon } from './components/NavDockIcons';
 import { SplashScreen } from './components/SplashScreen';
+import { PWAInstallBanner } from './components/PWAInstallBanner';
 import { useOnlineStatus } from './hooks/usePWAInstall';
 import {
   clampGlowIntensity,
@@ -558,6 +559,13 @@ export default function App() {
           )
         }
         onFeedback={triggerFeedback}
+      />
+
+      {/* PWA Install Live Banner */}
+      <PWAInstallBanner
+        lang={lang}
+        onFeedback={triggerFeedback}
+        onNotify={showToast}
       />
     </div>
   );

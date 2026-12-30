@@ -55,7 +55,7 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const [ticketModalOpen, setTicketModalOpen] = useState(false);
-  const { isInstallable, isIOS, install } = usePWAInstall();
+  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
 
   const handleCopyEmail = async () => {
     onFeedback();
@@ -225,68 +225,87 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
         </div>
 
         {/* 2. Share on WhatsApp */}
-        <a
-          href={
-            'https://' +
-            'api.whatsapp.com/send?text=' +
-            encodeURIComponent(
-              lang === 'en'
-                ? 'Stylish Fonts & Nickname Generator by RR Tech Labs — 67 Unicode bio fonts & FF/BGMI gamer symbols offline!'
-                : 'RR Tech Labs का Stylish Fonts & Nickname Generator देखें — 67 स्टाइलिश फ़ॉन्ट व गेमर निकनेम ऑफलाइन!'
-            )
-          }
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(e) => {
-            e.stopPropagation();
-            onFeedback();
-            const msg =
-              lang === 'en'
-                ? 'Stylish Fonts & Nickname Generator by RR Tech Labs'
-                : 'Stylish Fonts & Nicknames';
-            navigator.clipboard?.writeText(msg).catch(() => {});
-            onNotify(lang === 'en' ? 'Share message copied' : 'शेयर मैसेज कॉपी हो गया');
-          }}
-          data-testid="whatsapp-share-btn"
-          className="relative flex min-h-[44px] w-full items-center justify-between gap-2.5 overflow-hidden rounded-xl px-2.5 py-2 text-left text-white transition-all active:scale-[0.98]"
-        >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-emerald-400/45 bg-black shadow-[0_0_12px_rgba(52,211,153,0.24)]">
-              <img
-                src="/icons/share-3d.png"
-                alt="Share on WhatsApp"
-                width={36}
-                height={36}
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover select-none"
-              />
-            </span>
-            <div className="min-w-0">
-              <div className="truncate text-[12.5px] font-bold text-white">
-                {lang === 'en' ? 'Share on WhatsApp' : 'WhatsApp पर शेयर करें'}
+        {(() => {
+          const APP_URL = "https://" + "stylish-fonts-nicknames" + ".web.app/";
+          const shareText =
+            (lang === 'en'
+              ? 'Stylish Fonts & Nickname Generator by RR Tech Labs — 67 Unicode bio fonts & FF/BGMI gamer symbols offline! '
+              : 'RR Tech Labs का Stylish Fonts & Nickname Generator देखें — 67 स्टाइलिश फ़ॉन्ट व गेमर निकनेम ऑफलाइन! ') +
+            APP_URL;
+          const whatsappUrl = 'https://' + 'api.whatsapp.com/send?text=' + encodeURIComponent(shareText);
+
+          return (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                e.stopPropagation();
+                onFeedback();
+                try {
+                  navigator.vibrate?.(12);
+                } catch {}
+                navigator.clipboard?.writeText(shareText).catch(() => {});
+                onNotify(lang === 'en' ? 'Share message & link copied' : 'शेयर मैसेज और लिंक कॉपी हो गया');
+              }}
+              data-testid="whatsapp-share-btn"
+              className="relative flex min-h-[46px] w-full items-center justify-between gap-2.5 overflow-hidden rounded-xl border border-emerald-400/45 bg-[#000000] px-3 py-2 text-left text-white shadow-[0_10px_28px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.15)] transition-all hover:border-emerald-400 active:scale-[0.95]"
+              style={{
+                backgroundImage: 'linear-gradient(rgba(12, 16, 26, 0.9), rgba(12, 16, 26, 0.9)), linear-gradient(135deg, #38BDF8, #C084FC, #FB923C, #34D399)',
+                backgroundOrigin: 'border-box',
+                backgroundClip: 'padding-box, border-box',
+              }}
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-emerald-400/50 bg-black shadow-[0_0_12px_rgba(52,211,153,0.3)]">
+                  <img
+                    src="/icons/share-3d.png"
+                    alt="Share on WhatsApp"
+                    width={36}
+                    height={36}
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover select-none"
+                  />
+                </span>
+                <div className="min-w-0">
+                  <div className="truncate text-[12.5px] font-extrabold text-white">
+                    {lang === 'en' ? 'Share on WhatsApp' : 'WhatsApp पर शेयर करें'}
+                  </div>
+                  <div className="truncate text-[10.5px] sm:text-[11px] text-slate-300">
+                    {lang === 'en'
+                      ? 'Send this free font studio to friends'
+                      : 'दोस्तों को यह फ्री फ़ॉन्ट स्टूडियो भेजें'}
+                  </div>
+                </div>
               </div>
-              <div className="truncate text-[10.5px] sm:text-[11px] text-slate-300">
-                {lang === 'en'
-                  ? 'Send this free font studio to friends'
-                  : 'दोस्तों को यह फ्री फ़ॉन्ट स्टूडियो भेजें'}
-              </div>
-            </div>
-          </div>
-          <span className="shrink-0 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-200">
-            {lang === 'en' ? 'Share' : 'शेयर'}
-          </span>
-        </a>
+              <span className="shrink-0 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-3.5 py-1 text-[11px] font-bold text-emerald-200 shadow-[0_0_10px_rgba(52,211,153,0.3)]">
+                {lang === 'en' ? 'Share' : 'शेयर'}
+              </span>
+            </a>
+          );
+        })()}
 
         {/* 3. 1-Tap Install */}
         <button
           type="button"
           data-testid="pwa-install-btn"
-          onClick={handlePWAInstallClick}
-          className="relative flex min-h-[44px] w-full items-center justify-between gap-2.5 overflow-hidden rounded-xl px-2.5 py-2 text-left text-white transition-all active:scale-[0.98]"
+          onClick={() => {
+            onFeedback();
+            try {
+              navigator.vibrate?.(12);
+            } catch {}
+            handlePWAInstallClick();
+          }}
+          className="relative flex min-h-[46px] w-full items-center justify-between gap-2.5 overflow-hidden rounded-xl border border-orange-400/45 bg-[#000000] px-3 py-2 text-left text-white shadow-[0_10px_28px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.15)] transition-all hover:border-orange-400 active:scale-[0.95]"
+          style={{
+            backgroundImage: 'linear-gradient(rgba(12, 16, 26, 0.9), rgba(12, 16, 26, 0.9)), linear-gradient(135deg, #38BDF8, #C084FC, #FB923C, #34D399)',
+            backgroundOrigin: 'border-box',
+            backgroundClip: 'padding-box, border-box',
+          }}
         >
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-orange-400/45 bg-black shadow-[0_0_12px_rgba(251,146,60,0.24)]">
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-orange-400/50 bg-black shadow-[0_0_12px_rgba(251,146,60,0.3)]">
               <img
                 src="/icons/install-3d.png"
                 alt="1-Tap Install"
@@ -298,16 +317,18 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
               />
             </span>
             <div className="min-w-0">
-              <div className="truncate text-[12.5px] font-bold text-white">
-                {lang === 'en' ? '1-Tap Install' : '1-टैप ऐप इंस्टॉल'}
+              <div className="truncate text-[12.5px] font-extrabold text-white">
+                {isInstalled ? (lang === 'en' ? 'App Installed' : 'ऐप इंस्टॉल है') : (lang === 'en' ? '1-Tap Install' : '1-टैप ऐप इंस्टॉल')}
               </div>
               <div className="truncate text-[10.5px] sm:text-[11px] text-slate-300">
-                {lang === 'en' ? 'Install app for instant offline access' : 'ऑफलाइन चलाने के लिए इंस्टॉल करें'}
+                {isInstalled
+                  ? (lang === 'en' ? 'Running in standalone offline mode' : 'ऑफ़लाइन मोड में चल रहा है')
+                  : (lang === 'en' ? 'Install app for instant offline access' : 'ऑफलाइन चलाने के लिए इंस्टॉल करें')}
               </div>
             </div>
           </div>
-          <span className="shrink-0 rounded-full border border-orange-400/45 bg-orange-500/15 px-3 py-1 text-[11px] font-bold text-orange-200">
-            {lang === 'en' ? 'Install' : 'इंस्टॉल'}
+          <span className="shrink-0 rounded-full border border-orange-400/50 bg-orange-500/20 px-3.5 py-1 text-[11px] font-bold text-orange-200 shadow-[0_0_10px_rgba(251,146,60,0.3)]">
+            {isInstalled ? (lang === 'en' ? 'Installed' : 'इंस्टॉल्ड') : (lang === 'en' ? 'Install' : 'इंस्टॉल')}
           </span>
         </button>
 
