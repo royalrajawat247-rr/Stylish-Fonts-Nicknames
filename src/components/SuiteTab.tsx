@@ -452,81 +452,10 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
         </div>
       </section>
 
-      {/* Section 3.5: Legal, Trust & Company Disclosure Hub */}
-      <LegalDisclosureHub
-        lang={lang}
-        favoritesCount={favoritesCount}
-        onClearFavorites={onClearFavorites}
-        onOpenTicketDesk={() => setTicketModalOpen(true)}
-        onFeedback={onFeedback}
-      />
-
-      {/* Section 4: Official Social Channels */}
+      {/* Section 3: Official Social Channels */}
       <OfficialSocialChannelsCard lang={lang} variant="settings" onFeedback={onFeedback} />
 
-      {/* Section 5: RR Tech Labs App Suite (Crisp 44x44 Realistic 3D Logos) */}
-      <section
-        data-testid="settings-section-app-suite"
-        className="rr-glass-card rounded-2xl p-2.5 sm:p-3 space-y-2"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display rr-theme-gradient-text text-[14px] font-extrabold leading-tight">
-            {lang === 'en' ? 'RR Tech Labs App Suite' : 'RR Tech Labs ऐप सूट'}
-          </h2>
-          <span
-            data-testid="app-suite-live-badge"
-            className="tabular-nums inline-flex shrink-0 items-center rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10.5px] font-bold text-emerald-300"
-          >
-            {LIVE_APP_COUNT} / {LIVE_APP_COUNT} Live
-          </span>
-        </div>
-
-        <div data-testid="settings-appsuite-list" className="flex flex-col gap-2">
-          {APP_SUITE_LIST.filter((app) => app.id !== 'stylish-fonts').map((app) => {
-            const isLive = app.status === 'live';
-            return (
-              <div
-                key={app.id}
-                className="flex w-full items-center justify-between gap-2.5 rounded-xl border border-white/15 bg-black/45 px-2.5 py-2"
-              >
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <AppSuiteIcon item={app} size="lg" />
-                  <div className="min-w-0">
-                    <div className="truncate text-[12.5px] font-bold text-white">
-                      {app.name}
-                    </div>
-                    <div className="truncate text-[10.5px] sm:text-[11px] text-slate-300">
-                      {app.subtitle[lang]}
-                    </div>
-                  </div>
-                </div>
-
-                {isLive && app.url ? (
-                  <a
-                    href={app.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onFeedback();
-                    }}
-                    aria-label={`${lang === 'en' ? 'Open' : 'खोलें'} ${app.name}`}
-                    className={LIVE_APP_PILL_CLASS}
-                  >
-                    {app.statusLabel[lang]}
-                  </a>
-                ) : (
-                  <span className="inline-flex h-7 shrink-0 items-center rounded-lg border border-white/10 bg-zinc-900 px-2.5 text-[10.5px] font-semibold text-slate-400">
-                    {app.statusLabel[lang]}
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Section 6: RR Tech Labs • 24/7 Support & Help Desk */}
+      {/* Section 4: RR Tech Labs • 24/7 Support & Help Desk */}
       <section
         data-testid="settings-customer-support"
         className="rr-glass-card rounded-2xl p-2.5 sm:p-3 space-y-2"
@@ -625,6 +554,77 @@ export const SuiteTab: React.FC<SuiteTabProps> = ({
           </button>
         </div>
       </section>
+
+      {/* Section 5: RR Tech Labs App Suite (Crisp 44x44 Realistic 3D Logos) */}
+      <section
+        data-testid="settings-section-app-suite"
+        className="rr-glass-card rounded-2xl p-2.5 sm:p-3 space-y-2"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-display rr-theme-gradient-text text-[14px] font-extrabold leading-tight">
+            {lang === 'en' ? 'RR Tech Labs App Suite' : 'RR Tech Labs ऐप सूट'}
+          </h2>
+          <span
+            data-testid="app-suite-live-badge"
+            className="tabular-nums inline-flex shrink-0 items-center rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10.5px] font-bold text-emerald-300"
+          >
+            {LIVE_APP_COUNT} / {LIVE_APP_COUNT} Live
+          </span>
+        </div>
+
+        <div data-testid="settings-appsuite-list" className="flex flex-col gap-2">
+          {APP_SUITE_LIST.filter((app) => app.id !== 'stylish-fonts').map((app) => {
+            const isLive = app.status === 'live';
+            return (
+              <div
+                key={app.id}
+                className="flex w-full items-center justify-between gap-2.5 rounded-xl border border-white/15 bg-black/45 px-2.5 py-2"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <AppSuiteIcon item={app} size="lg" />
+                  <div className="min-w-0">
+                    <div className="truncate text-[12.5px] font-bold text-white">
+                      {app.name}
+                    </div>
+                    <div className="truncate text-[10.5px] sm:text-[11px] text-slate-300">
+                      {app.subtitle[lang]}
+                    </div>
+                  </div>
+                </div>
+
+                {isLive && app.url ? (
+                  <a
+                    href={app.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onFeedback();
+                    }}
+                    aria-label={`${lang === 'en' ? 'Open' : 'खोलें'} ${app.name}`}
+                    className={LIVE_APP_PILL_CLASS}
+                  >
+                    {app.statusLabel[lang]}
+                  </a>
+                ) : (
+                  <span className="inline-flex h-7 shrink-0 items-center rounded-lg border border-white/10 bg-zinc-900 px-2.5 text-[10.5px] font-semibold text-slate-400">
+                    {app.statusLabel[lang]}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Section 6: Legal, Trust & Company Disclosure Hub (at bottom after App Suite) */}
+      <LegalDisclosureHub
+        lang={lang}
+        favoritesCount={favoritesCount}
+        onClearFavorites={onClearFavorites}
+        onOpenTicketDesk={() => setTicketModalOpen(true)}
+        onFeedback={onFeedback}
+      />
 
       {/* In-App Dark Smoked-Glass Issue Report Modal */}
       <IssueReportModal

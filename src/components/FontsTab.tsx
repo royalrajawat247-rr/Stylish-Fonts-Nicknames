@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Bookmark, Check, Eraser, ImageDown, Layers, RotateCcw, Search, X } from 'lucide-react';
+import { AlertTriangle, Bookmark, Check, Eraser, ImageDown, Layers, RotateCcw, Search, X } from 'lucide-react';
 import { generateStyledFonts, TOTAL_FONT_STYLE_COUNT } from '../utils/unicodeFonts';
 import { applyTrendingPhrase, TRENDING_PHRASE_PRESETS } from '../utils/trendingPhrases';
+import { computeTextMetrics, INSTAGRAM_BIO_CHAR_LIMIT } from '../utils/textMetrics';
 import type { BadgeExportItem, FontCategory, Language, SavedFavoriteItem } from '../types';
 import { QuickEmojiBar } from './QuickEmojiBar';
 import { SportMotorcycleOverlay } from './SportMotorcycleOverlay';
@@ -121,6 +122,7 @@ export const FontsTab: React.FC<FontsTabProps> = ({
   }, [styles, searchQuery]);
 
   const savedSet = useMemo(() => new Set(favorites.map((f) => f.text)), [favorites]);
+  const textMetrics = useMemo(() => computeTextMetrics(text), [text]);
 
   const clampedSize = Math.max(
     MIN_OUTPUT_FONT_SIZE,
@@ -232,31 +234,86 @@ export const FontsTab: React.FC<FontsTabProps> = ({
           })}
         </div>
 
-        <div className="mt-2 flex items-center gap-2">
-          <input
-            id="font-input-box"
-            data-testid="font-text-input"
-            type="text"
-            value={text}
-            onChange={(e) => {
-              onChangeText(e.target.value);
-            }}
-            placeholder={lang === 'en' ? 'Enter name, bio, or gamer text...' : 'अपना नाम, बायो या गेमर टेक्स्ट लिखें...'}
-            className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white/80 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none dark:border-white/15 dark:bg-black/45 dark:text-white dark:placeholder:text-slate-500"
-          />
-          {text.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                onFeedback();
-                onChangeText('');
+        <div className="mt-2 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <input
+              id="font-input-box"
+              data-testid="font-text-input"
+              type="text"
+              value={text}
+              onChange={(e) => {
+                onChangeText(e.target.value);
               }}
-              aria-label={lang === 'en' ? 'Clear text input' : 'टेक्स्ट साफ करें'}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white/75 text-slate-700 hover:border-orange-500 dark:border-white/15 dark:bg-black/45 dark:text-slate-200"
+              placeholder={lang === 'en' ? 'Enter name, bio, or gamer text...' : 'अपना नाम, बायो या गेमर टेक्स्ट लिखें...'}
+              className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white/80 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none dark:border-white/15 dark:bg-black/45 dark:text-white dark:placeholder:text-slate-500"
+            />
+            {text.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  onFeedback();
+                  onChangeText('');
+                }}
+                aria-label={lang === 'en' ? 'Clear text input' : 'टेक्स्ट साफ करें'}
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white/75 text-slate-700 hover:border-orange-500 dark:border-white/15 dark:bg-black/45 dark:text-slate-200"
+              >
+                <Eraser width={16} height={16} className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          <div
+            data-testid="font-input-metrics"
+            aria-live="polite"
+            className={`tabular-nums flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-xl border px-2.5 py-2 text-[11px] font-semibold sm:h-11 sm:justify-start ${
+              textMetrics.isOverLimit
+                ? 'border-rose-500/50 bg-rose-950/40 text-rose-200'
+                : textMetrics.isNearLimit
+                ? 'border-amber-500/45 bg-amber-950/30 text-amber-200'
+                : 'border-white/12 bg-black/45 text-slate-300'
+            }`}
+          >
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
+              <span data-testid="input-char-count">
+                {textMetrics.chars}/{INSTAGRAM_BIO_CHAR_LIMIT} {lang === 'en' ? 'chars' : 'अक्षर'}
+              </span>
+              <span aria-hidden="true" className="text-slate-500">·</span>
+              <span data-testid="input-word-count">
+                {textMetrics.words}{' '}
+                {lang === 'en'
+                  ? textMetrics.words === 1
+                    ? 'word'
+                    : 'words'
+                  : 'शब्द'}
+              </span>
+            </div>
+
+            <span
+              data-testid="ig-bio-limit-indicator"
+              className={`inline-flex items-center gap-1 whitespace-nowrap font-bold ${
+                textMetrics.isOverLimit
+                  ? 'text-rose-400'
+                  : textMetrics.isNearLimit
+                  ? 'text-amber-300'
+                  : 'text-emerald-400'
+              }`}
             >
-              <Eraser width={16} height={16} className="h-4 w-4" />
-            </button>
-          )}
+              {(textMetrics.isOverLimit || textMetrics.isNearLimit) && (
+                <AlertTriangle width={12} height={12} className="h-3 w-3 shrink-0" />
+              )}
+              {textMetrics.isOverLimit
+                ? lang === 'en'
+                  ? `IG limit +${Math.abs(textMetrics.remaining)}`
+                  : `IG सीमा +${Math.abs(textMetrics.remaining)}`
+                : textMetrics.isNearLimit
+                ? lang === 'en'
+                  ? `IG near (${textMetrics.remaining} left)`
+                  : `IG सीमा पास (${textMetrics.remaining} शेष)`
+                : lang === 'en'
+                ? 'IG Bio OK'
+                : 'IG बायो सही'}
+            </span>
+          </div>
         </div>
         <QuickEmojiBar lang={lang} onInsert={(sym) => onChangeText(text + sym)} />
 

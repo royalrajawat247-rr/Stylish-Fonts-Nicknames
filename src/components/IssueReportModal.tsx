@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CheckCircle2, Mail, Send, Trash2, X } from 'lucide-react';
 import type { Language } from '../types';
 import {
@@ -73,9 +74,9 @@ export const IssueReportModal: React.FC<IssueReportModalProps> = ({
     onNotify(lang === 'en' ? 'Ticket deleted' : 'टिकट हटाया गया');
   };
 
-  return (
+  const modalMarkup = (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/82 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={lang === 'en' ? 'Instant Ticket Desk' : 'इंस्टेंट टिकट डेस्क'}
@@ -83,7 +84,7 @@ export const IssueReportModal: React.FC<IssueReportModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-amber-500/30 bg-zinc-950/95 p-3.5 text-slate-100 shadow-2xl backdrop-blur-xl sm:rounded-2xl sm:p-4"
+        className="my-auto max-h-[82dvh] w-full max-w-sm overflow-y-auto rounded-2xl border border-amber-500/30 bg-zinc-950/95 p-4 text-slate-100 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
@@ -112,7 +113,7 @@ export const IssueReportModal: React.FC<IssueReportModalProps> = ({
             <div className="mb-1 text-[11px] font-bold text-slate-300">
               {lang === 'en' ? 'Issue Type' : 'समस्या का प्रकार'}
             </div>
-            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-1.5">
               {TICKET_CATEGORIES.map((cat) => {
                 const active = category === cat.id;
                 return (
@@ -275,4 +276,6 @@ export const IssueReportModal: React.FC<IssueReportModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalMarkup, document.body) : modalMarkup;
 };
