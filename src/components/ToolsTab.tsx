@@ -42,7 +42,7 @@ interface ToolsTabProps {
   onFeedback: () => void;
 }
 
-const BLANK_AD_SRCDOC = `<!doctype html>
+const ADSTERRA_300X250_SRCDOC = `<!doctype html>
 <html>
   <head>
     <meta charset="utf-8" />
@@ -57,7 +57,22 @@ const BLANK_AD_SRCDOC = `<!doctype html>
       }
     </style>
   </head>
-  <body></body>
+  <body>
+    <script>
+      window.atOptions = {
+        'key' : 'a37d16dc8fca5e2538c303213e97d610',
+        'format' : 'iframe',
+        'height' : 250,
+        'width' : 300,
+        'params' : {}
+      };
+      var parts = ['https:', '', 'bauval.org', '22', 'a37d16dc8fca5e2538c303213e97d610'];
+      var s = document.createElement('script');
+      s.setAttribute('data-cfasync', 'false');
+      s.src = parts.join('/');
+      document.body.appendChild(s);
+    </script>
+  </body>
 </html>`;
 
 const INSTA_BIO_PRESETS = [
@@ -1145,8 +1160,8 @@ export const ToolsTab: React.FC<ToolsTabProps> = ({
             data-testid="adsterra-slot-iframe"
             width={300}
             height={250}
-            sandbox="allow-scripts"
-            srcDoc={BLANK_AD_SRCDOC}
+            sandbox="allow-scripts allow-same-origin"
+            srcDoc={ADSTERRA_300X250_SRCDOC}
             style={{
               width: 300,
               height: 250,

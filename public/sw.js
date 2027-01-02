@@ -35,6 +35,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
+  // NetworkOnly bypass for Adsterra banner domain
+  if (url.hostname === 'bauval.org' || url.hostname.endsWith('.bauval.org')) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
   // Never cache manifest or icons stale
   if (url.pathname.includes('manifest.webmanifest') || url.pathname.includes('/icons/')) {
     event.respondWith(

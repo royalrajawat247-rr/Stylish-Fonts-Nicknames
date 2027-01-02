@@ -31,6 +31,11 @@ export default defineConfig(() => {
           globPatterns: ['**/*.{js,css,ico,png,svg,jpg,woff2}'],
           runtimeCaching: [
             {
+              urlPattern: ({ url }: { url: URL }) =>
+                url.hostname === 'bauval.org' || url.hostname.endsWith('.bauval.org'),
+              handler: 'NetworkOnly',
+            },
+            {
               urlPattern: ({ request, url }: { request: Request; url: URL }) =>
                 url.origin === self.location.origin &&
                 (request.mode === 'navigate' ||
