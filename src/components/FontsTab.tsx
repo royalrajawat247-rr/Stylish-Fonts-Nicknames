@@ -644,7 +644,7 @@ export const FontsTab: React.FC<FontsTabProps> = ({
                     {style.name}
                   </div>
                   <div
-                    className={`mt-0.5 break-all font-medium leading-snug text-slate-900 dark:text-white ${outputSizeClass}`}
+                    className={`mt-0.5 min-w-0 break-words font-medium leading-snug text-slate-900 dark:text-white ${outputSizeClass}`}
                     data-testid={`font-output-${style.id}`}
                   >
                     {style.output}

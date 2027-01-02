@@ -248,22 +248,22 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
             <div
               key={item.id}
               data-testid={`nick-card-${item.id}`}
-              className={`rr-result-card rr-glass-tile flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-3 ${
+              className={`rr-result-card rr-glass-tile flex flex-col gap-2.5 rounded-xl p-3.5 ${
                 justCopied ? 'rr-result-card-copied' : ''
               }`}
             >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <div className="min-w-0 w-full">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   <span>{item.templateName}</span>
-                  <span aria-hidden="true">·</span>
+                  <span aria-hidden="true">•</span>
                   <span className="capitalize">{item.category}</span>
                 </div>
-                <div className="mt-0.5 break-all text-base font-semibold text-slate-900 dark:text-white">
+                <div className="mt-1 min-w-0 w-full break-words text-base font-semibold leading-snug text-slate-900 dark:text-white">
                   {item.output}
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex w-full items-center justify-end gap-2">
                 {/* 1-Click Gamer Decorator Button */}
                 <button
                   type="button"
@@ -283,15 +283,15 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
                   }}
                   aria-label={`${lang === 'en' ? 'Wrap with' : 'रैप करें'} ${activePreset.badge} & ${lang === 'en' ? 'copy' : 'कॉपी'}`}
                   title={`${lang === 'en' ? 'Wrap with' : 'रैप करें'} ${activePreset.badge} & ${lang === 'en' ? 'Copy' : 'कॉपी'}`}
-                  className={`inline-flex h-10 items-center gap-1 rounded-lg border px-2.5 text-xs font-bold transition-all ${
+                  className={`mr-auto inline-flex h-10 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-xs font-bold whitespace-nowrap transition-all ${
                     justDecorated
                       ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200 shadow-[0_0_10px_rgba(56,189,248,0.4)]'
                       : 'border-slate-200 bg-white/75 text-slate-700 hover:border-cyan-400 hover:text-cyan-600 dark:border-white/10 dark:bg-zinc-900 dark:text-cyan-300 dark:hover:bg-cyan-500/10'
                   }`}
                 >
-                  <Sparkles width={13} height={13} className={`h-3.5 w-3.5 ${justDecorated ? 'animate-spin' : ''}`} />
+                  <Sparkles width={13} height={13} className={`h-3.5 w-3.5 shrink-0 ${justDecorated ? 'animate-spin' : ''}`} />
                   <span className="hidden font-mono text-[11px] sm:inline">{activePreset.badge}</span>
-                  <span className="sm:hidden">{activePreset.id === 'wings' ? '꧁༺ ༻꧂' : activePreset.badge}</span>
+                  <span className="font-mono text-[11px] sm:hidden">{activePreset.id === 'wings' ? '꧁༺ ༻꧂' : activePreset.badge}</span>
                 </button>
 
                 <button
@@ -304,7 +304,7 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
                   }}
                   aria-label={`${lang === 'en' ? 'Export PNG badge' : 'PNG बैज एक्सपोर्ट'} ${item.templateName}`}
                   title={lang === 'en' ? 'Export PNG Badge' : 'PNG बैज डाउनलोड'}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white/75 text-slate-600 hover:border-purple-400 hover:text-purple-600 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-300 dark:hover:text-purple-300"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white/75 text-slate-600 hover:border-purple-400 hover:text-purple-600 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-300 dark:hover:text-purple-300"
                 >
                   <ImageDown width={16} height={16} className="h-4 w-4" />
                 </button>
@@ -325,13 +325,13 @@ export const NicknamesTab: React.FC<NicknamesTabProps> = ({
                       ? `${lang === 'en' ? 'Remove' : 'हटाएं'} ${item.templateName}`
                       : `${lang === 'en' ? 'Save' : 'सेव'} ${item.templateName}`
                   }
-                  className={`inline-flex h-10 items-center gap-1 rounded-lg border px-2.5 text-xs font-bold transition-colors ${
+                  className={`inline-flex h-10 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-xs font-bold whitespace-nowrap transition-colors ${
                     isSaved
                       ? 'border-amber-500/60 bg-amber-500/15 text-amber-700 dark:text-amber-300'
                       : 'border-slate-200 bg-white/75 text-slate-700 hover:border-orange-400 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-200'
                   }`}
                 >
-                  <Bookmark width={14} height={14} className={`h-3.5 w-3.5 ${isSaved ? 'fill-current' : ''}`} />
+                  <Bookmark width={14} height={14} className={`h-3.5 w-3.5 shrink-0 ${isSaved ? 'fill-current' : ''}`} />
                   <span>{isSaved ? (lang === 'en' ? 'Saved' : 'सेव्ड') : lang === 'en' ? 'Save' : 'सेव'}</span>
                 </button>
 
